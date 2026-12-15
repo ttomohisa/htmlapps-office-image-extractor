@@ -248,3 +248,25 @@ test('canonical ownership is checked again when an equality result is delivered'
  f.api.addFiles([b]);await drained(f);assert.equal(f.api.records.length,1);assert.equal(f.api.records[0].file,b);assert.equal(selected(f),1);
 });
 test('oversized rejected document does not block a valid file in the same batch',async()=>{const f=await fixture(),big=await office('huge.docx'),good=await office('good.docx');big.size=2147483649;f.api.addFiles([big,good]);await settled(f);assert.equal(f.api.records[0].errorCode,'INPUT_LIMIT');assert.equal(f.api.records[1].error,false);assert.equal(f.api.records[1].images.length,1);});
+
+test('English results use singular labels for one file, image, match and skipped media item', async () => {
+  const f = await fixture();
+  f.api.addFiles([await office('one.pptx', {'ppt/media/chart.png': bytes, 'ppt/media/audio.mp3': 'audio'})]);
+  await settled(f);
+  assert.equal(f.get('#fileStatLabel').textContent, 'file');
+  assert.equal(f.get('#imageStatLabel').textContent, 'image');
+  assert.equal(f.get('#errorStatLabel').textContent, 'errors');
+  assert.match(f.get('#selected-summary').textContent, /^1 \/ 1 image selected$/);
+  assert.match(f.get('#filter-summary').textContent, /^1 matching image ·/);
+  assert.match(f.get('#file-list').innerHTML, /Skipped 1 non-image media item\./);
+  f.api.addFiles([await office('two.docx', {'word/media/photo.png': bytes})]);
+  await settled(f);
+  assert.equal(f.get('#fileStatLabel').textContent, 'files');
+  assert.equal(f.get('#imageStatLabel').textContent, 'images');
+  f.get('#filter-text').value = 'photo';
+  await f.get('#filter-text').dispatch('input');
+  assert.match(f.get('#filter-summary').textContent, /1 selected image hidden/);
+  f.api.setLanguage('ja');
+  assert.equal(f.get('#imageStatLabel').textContent, '画像');
+  assert.match(f.get('#selected-summary').textContent, /2 \/ 2枚/);
+});

@@ -64,10 +64,34 @@ test('repeated switching preserves existing document/report/point state', () => 
   for(const lang of ['en','ja','en','ja']) h.switchTo(lang);
   assert.equal(JSON.stringify({...h.state,language:undefined}),before);
 });
-test('initial Japanese header has target names and synchronized three-part version', () => {
+test('header contains the app name, not the version; footer and About share the configured version', () => {
   const h=harness(); const button=h.get('languageButton');
   assert.equal(button.getAttribute('aria-label'),'英語に切り替え');
   assert.equal(button.title,'英語に切り替え');
   assert.match(config.version,/^\d+\.\d+\.\d+$/);
-  assert.match(html,new RegExp('class="version-badge"[^>]*>v'+config.version.replace(/\./g,'\\.')+'<'));
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
+  assert.doesNotMatch(header, /version-badge|versionBadge|\bv\d+\.\d+\.\d+/i);
+  assert.match(header, /<h1 class="brand-name">Office Image Extractor<\/h1>/);
+  assert.doesNotMatch(html, /id="heroTitle"|data-i18n="introTitle"/);
+  for (const lang of ['en', 'ja']) {
+    h.switchTo(lang);
+    assert.equal(h.get('footerVersion').textContent, 'v' + config.version);
+    assert.equal(h.get('buildVersion').textContent, config.version);
+    assert.equal(h.get('buildDate').textContent, '2026-10-06 00:00 UTC');
+  }
+  const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
+  assert.match(footer,/MIT License/);
+  assert.ok(footer.includes('href="https://github.com/' + config.repository.owner + '/' + config.repository.name + '"'));
+});
+
+test('the subtitle describes embedded images and the lead covers original and ZIP downloads', () => {
+  const h = harness();
+  for (const lang of ['ja','en']) {
+    h.switchTo(lang);
+    const translated = key => h.nodes.find(node => node.dataset.i18n === key).textContent;
+    assert.match(translated('brandMeta'), lang === 'ja' ? /埋め込み画像.*元の形式/ : /images.*original format/i);
+    assert.doesNotMatch(translated('brandMeta'), /単一HTML|ローカル処理|single file|local-first/i);
+    assert.match(translated('lead'), /Excel.*PowerPoint.*Word.*ZIP/);
+    assert.match(translated('helpPrivacyBody'), lang === 'ja' ? /送信しません/ : /does not send/i);
+  }
 });

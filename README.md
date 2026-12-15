@@ -1,43 +1,47 @@
 # Office Image Extractor
 
-Header: v1.1.1. The privacy badge reads “Fully local processing” on larger screens and is hidden at widths of 520px or less. The language button shows EN in Japanese and JA in English, with localized target-language and Help descriptions.
-
 [![GitHub Pages](https://github.com/ttomohisa/htmlapps-office-image-extractor/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/ttomohisa/htmlapps-office-image-extractor/actions/workflows/deploy-pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Single HTML](https://img.shields.io/badge/distribution-single%20HTML-0ea5e9)](https://ttomohisa.github.io/htmlapps-office-image-extractor/)
 
 [日本語版 README](README.ja.md)
 
-A privacy-focused, single-HTML app for extracting original embedded images from modern Microsoft Excel, PowerPoint, and Word files without uploading the selected documents to a server.
+[Open Office Image Extractor](https://ttomohisa.github.io/htmlapps-office-image-extractor/) to save images from Excel, PowerPoint, and Word individually or as a ZIP. The app extracts embedded images in their original format. It does not recompress the images or upload your documents.
 
-![Application screenshot in English](assets/screenshot-en.png)
+![Three embedded images in a PowerPoint file, with thumbnails, slide numbers, and a selection for ZIP download](assets/screenshot-en.png)
 
-## 🚀 Live demo
+## Save images
 
-### [Open Office Image Extractor on GitHub Pages](https://ttomohisa.github.io/htmlapps-office-image-extractor/)
+1. Click **Choose files** and select one or more documents. On a computer, you can also drop them into the file area. The picker stays available for adding more files.
+2. Open **Select images** under a document to check the thumbnails, dimensions, file sizes, and where each image appears. Click a supported thumbnail to enlarge it. The app can show PowerPoint slide numbers, Excel sheet names, and Word sections or headers, but not Word page numbers.
+3. Once all files have been inspected, click **Save** beside any image to download it, even if its box is unchecked. For a ZIP, check the images you want and click **Download selected images (.zip)**.
 
-GitHub Pages delivers the initial HTML. After it loads, Office file inspection, image extraction, and ZIP creation are processed locally on your device. The files you select are not uploaded by the app.
+Every image in a newly added document starts selected. You can change the selection for one image, one document, or all documents. **Clear all** asks for confirmation before removing the files and results from the current session. Clearing the session or removing the last document resets the filters, sort order, and ZIP options. It does not delete files from your device.
 
-[![Office Image Extractor demo](assets/demo.gif)](https://ttomohisa.github.io/htmlapps-office-image-extractor/)
+**Before sharing:** The embedded image can include parts cropped out in Office. Check the saved original, not just the portion visible on the page or slide.
 
-## Features
+### Find a subset
 
-- Extract original embedded images without recompression or conversion
-- Support modern Excel, PowerPoint, and Word Open XML formats
-- Add multiple Office files and inspect them together
-- Show detected image counts and skipped audio/video or other non-image media
-- Expand each document to review embedded image filenames and formats
-- Select individual images, select all/none per document or across every imported document, and download the selection as one ZIP
-- Skip repeated documents only after a local byte comparison; keep different documents even when their filename, size, and modification time match
-- Save an individual image in its original format without changing the ZIP selection
-- Preserve uncommon image formats such as SVG, EMF, WMF, TIFF, and GIF as stored in the Office package
-- Avoid filename collisions when multiple source documents contain the same media names
-- Japanese and English UI in the same HTML
-- Responsive layout for desktop and mobile
-- Embedded SVG favicon
-- Embedded JSZip runtime with a pinned version
-- No runtime network connection after the HTML has loaded
-- Generate both a readable standalone HTML and a gzip self-extracting HTML
+**Filter & sort** can narrow the list by document, format, name or usage, minimum width or height, and size in bytes. Sort by source order, filename, file size, or pixel area. Each results page shows up to 100 items.
+
+**Filtering does not change the ZIP selection.** To save only the matches, click **Select none across documents**, then **Select matching images**. This selects matches across all result pages. Check the selected total before downloading. Images hidden by a filter are still included if selected.
+
+### Identical images and ZIP contents
+
+**Group identical images** brings together files with exactly the same bytes. Expand **All sources / individual selection** to choose individual copies. Grouping alone does not remove any selected copies from the ZIP.
+
+By default, the app puts each selected image in a folder named after its document. It resolves naming conflicts without overwriting files. For example:
+
+```text
+extracted-office-images.zip
+├── quarterly-report/
+│   ├── image1.png
+│   └── image2.jpeg
+└── project-slides/
+    └── image1.png
+```
+
+To keep just one copy of each byte-identical image, enable **Save one copy of byte-identical images**. The ZIP then includes `_office-image-provenance.json`, which maps output files to their sources. If some images cannot be read, the app lists the failures and asks before saving only the successful images. That partial ZIP also includes the JSON file, with the omissions recorded. Review it before sharing: it can contain document names, internal media paths, and sheet names.
 
 ## Supported formats
 
@@ -47,55 +51,23 @@ GitHub Pages delivers the initial HTML. After it loads, Office file inspection, 
 | PowerPoint | `.pptx`, `.pptm`, `.potx`, `.potm`, `.ppsx`, `.ppsm` |
 | Word | `.docx`, `.docm`, `.dotx`, `.dotm` |
 
-Legacy `.xls`, `.ppt`, and `.doc` files are not supported because they are not Office Open XML ZIP packages.
+Legacy `.xls`, `.ppt`, and `.doc` files are not supported. The app does not decrypt password-protected documents or fetch linked images.
 
-## Quick start
+## Run the app
 
-### Use the web demo
+[Open the web app](https://ttomohisa.github.io/htmlapps-office-image-extractor/) without installing anything or creating an account. Use **JA** or **EN** to switch languages without clearing the files. Open **?** → **About this app** at the end of **How to use & notes** to check the version, MIT license, UTC build time, and third-party notices.
 
-Just [open the demo](https://ttomohisa.github.io/htmlapps-office-image-extractor/). No installation or account is required.
-
-### Use the downloaded HTML
-
-1. Download [office-image-extractor.html](https://github.com/ttomohisa/htmlapps-office-image-extractor/blob/main/office-image-extractor.html) from this repository.
-2. Open it in a current Chromium-based browser, Firefox, or Safari.
-3. Add Office files and extract their embedded images locally.
+For offline use, download [office-image-extractor.html](https://github.com/ttomohisa/htmlapps-office-image-extractor/blob/main/office-image-extractor.html) and open it in a current browser. The smaller self-extracting HTML requires `DecompressionStream` for gzip. If it cannot open, use the regular HTML instead.
 
 ### Build and use it fully offline (advanced)
 
 1. Download or clone this repository.
 2. Double-click `build-standalone.bat` on Windows.
-3. The first build downloads the exact dependency version pinned in `dependencies.json`.
+3. The first build downloads the dependency versions pinned in `dependencies.json`.
 4. Copy the generated `dist/index.html` wherever you need it.
 5. Open that single file later without an internet connection.
 
 Python, Node.js, and a local web server are not required. The builder uses Windows PowerShell and the built-in `tar.exe`.
-
-## Usage
-
-1. Drop Excel, PowerPoint, or Word files onto the page, or choose them from your device.
-2. Wait for duplicate checking and embedded-media inspection to finish.
-3. Use **Select all images** / **Select none across documents** beside the selected-image total to change the selection across every imported document.
-4. Open **Select images** for a document to review filenames and formats. Check individual images or use its **Select all** / **Select none** controls. All images in newly imported documents start selected, even if you previously cleared the selection across documents. Selection is kept only for this session.
-5. Choose **Download selected images (.zip)** for the selected images, or **Save** beside an image for that original file.
-6. Use **Clear all** when you want to remove the selected files and results from the current session.
-
-Global selection and ZIP download are unavailable while files are being added, checked for duplicates, or inspected. Global selection is also unavailable during ZIP or individual-image export. Selecting none does not remove documents, and a ZIP requires at least one selected image.
-
-The downloaded ZIP is grouped by source document. For example:
-
-```text
-extracted-office-images.zip
-├── quarterly-report/
-│   ├── image1.png
-│   └── image2.jpeg
-├── project-slides/
-│   └── image1.png
-└── proposal/
-    └── image1.svg
-```
-
-If two source documents or media entries would create the same ZIP path, the app generates a unique name instead of overwriting a file.
 
 ## How it works
 
@@ -109,11 +81,11 @@ Modern Office Open XML documents are ZIP packages. The app reads those packages 
 
 The app uses `[Content_Types].xml` to distinguish images from audio, video, and other media. Explicit non-image content types are skipped. If a part has no usable metadata (including missing or malformed metadata), known image extensions are used as a conservative fallback; unrecognized extensions are skipped. The skipped-media count is displayed for each document.
 
-The app does not render pages or slides and then take screenshots. It extracts the media files stored inside the Office package, so the original embedded image bytes are retained whenever possible.
+The app reads the embedded files directly. It uses sax to parse Office XML and follow references to these files. If a reference is missing or cannot be verified, the original image may still be available to save.
 
 Macro-enabled files such as `.xlsm`, `.pptm`, and `.docm` can be inspected, but macros are never executed.
 
-When a new document has the same filename, byte size, and modification time as an earlier document still in the session, the app compares their bytes locally before skipping it as a duplicate. Different bytes are kept as a separate document; different metadata does not trigger a content-wide duplicate search. Comparisons read at most 256 KiB at a time and share the two-task inspection queue. Admission decisions for matching metadata are serialized, including across overlapping imports. If a comparison fails, the document is kept for normal inspection with a warning rather than silently skipped.
+The app checks for duplicate documents only when the filename, size, and modification time match. It skips a document only if the contents also match byte for byte. If the comparison fails, it warns you and tries to read the document instead.
 
 ## Publish with GitHub Pages
 
@@ -124,7 +96,7 @@ The repository includes a workflow that builds the fully embedded HTML and deplo
 3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
 4. After a successful deployment, the demo is available at `https://ttomohisa.github.io/htmlapps-office-image-extractor/`.
 
-Each push to `main` rebuilds `dist/index.html` from the pinned dependency, verifies the standalone artifact, generates the self-extracting variant, and then publishes the `dist` directory.
+Each push to `main` rebuilds `dist/index.html` from the pinned dependencies, verifies the standalone artifact, generates the self-extracting variant, and then publishes the `dist` directory.
 
 The legacy `/office-image-extractor.html` path is also generated as an alias for compatibility.
 
@@ -138,8 +110,11 @@ This repository follows [`ttomohisa/htmlapps-template`](https://github.com/ttomo
 
 ```text
 .
-├─ src/index.template.html             # Application source template
-├─ dependencies.json                   # Pinned JSZip version and embedded asset
+├─ src/index.template.html             # UI and application logic
+├─ src/office-worker.js                # Office package, preview, and export jobs
+├─ src/office-jobs.js                  # Worker queue and cancellation
+├─ src/office-view.js                  # Results, filters, and preview cache
+├─ dependencies.json                   # Pinned JSZip and sax versions and assets
 ├─ app.config.json                     # App metadata and build settings
 ├─ build-standalone.bat                # Windows build entry point
 ├─ build-standalone.ps1                # Standalone HTML builder
@@ -155,7 +130,7 @@ This repository follows [`ttomohisa/htmlapps-template`](https://github.com/ttomo
    └─ deploy-pages.yml                  # Automatic Pages deployment from main
 ```
 
-`src/index.template.html` is the source of truth for the application UI and logic. Root-level `index.html` and `office-image-extractor.html` are generated convenience copies.
+Edit the files in `src/`. The builder generates the root-level `index.html` and `office-image-extractor.html` copies.
 
 ### Build and verify
 
@@ -171,7 +146,7 @@ or run the complete repository check (Node.js 18+ is needed for the dependency-f
 .\scripts\check-repository.ps1
 ```
 
-To discard the package cache and download the pinned dependency again:
+To discard the package cache and download the pinned dependencies again:
 
 ```bat
 build-standalone.bat -ForceDownload
@@ -179,8 +154,8 @@ build-standalone.bat -ForceDownload
 
 The build process automatically:
 
-- Downloads the pinned JSZip tarball from the official npm registry when needed
-- Embeds the required JSZip asset into the standalone HTML
+- Downloads the pinned JSZip and sax packages from the official npm registry when needed
+- Embeds both libraries and the app scripts into the standalone HTML
 - Records dependency metadata and SHA-256 hashes
 - Rejects unresolved build placeholders and external runtime script or stylesheet references
 - Verifies that the Content Security Policy blocks runtime connections
@@ -193,20 +168,19 @@ The generated HTML includes:
 
 - A Content Security Policy containing `connect-src 'none'`
 - No external runtime script or stylesheet dependency
-- JSZip embedded directly in the generated HTML
+- JSZip and sax embedded directly in the generated HTML
 - Local-only Office package inspection and ZIP creation
 - No account, analytics, telemetry, tracking, or remote logging
 
-The GitHub Pages version requires an initial HTML request, but the Office files selected by the user are not transmitted by the app. For use with the network completely disconnected, open the generated `dist/index.html` locally.
+GitHub Pages serves the initial HTML. The app reads your documents, creates previews, compares images, and builds the ZIP on your device. It does not upload the selected files. For use with the network completely disconnected, open the generated `dist/index.html` locally.
 
-## Limitations
+## Limitations and recovery
 
-- Password-protected or corrupted Office packages may not be readable.
-- Externally linked images are not downloaded; only media embedded in the Office package is extracted.
-- Legacy `.xls`, `.ppt`, and `.doc` files are not supported.
-- The app extracts stored media rather than rendering documents, worksheets, or slides.
-- Some documents contain EMF, WMF, TIFF, SVG, GIF, or other uncommon formats. They are preserved as-is, but preview support depends on your operating system and applications.
-- Large documents still consume browser memory. Heavy ZIP/XML/export jobs run in cancellable workers; capacity depends on the device even below the documented safety ceilings.
+- The app extracts stored media. It does not render pages, slides, charts, shapes, or the effects applied in Office. It cannot recover detail lost when Office compressed an image or discarded cropped areas.
+- A missing preview does not necessarily mean the image is missing. Formats such as EMF, WMF, and TIFF can be saved as stored. Raster previews are limited to 32 megapixels and 16 MiB per image. SVG previews are limited to 16 MiB and reject active content and external references. **Saving an SVG does not sanitize it.**
+- The app supports ordinary ZIP packages using STORE or DEFLATE. It rejects encrypted archives, ZIP64, and unsupported compression methods. Corrupt data can prevent inspection or saving.
+- The app warns you if a document exceeds 256 MiB. Limits are 1 GiB per document, 2 GiB of input per session, 2 GiB expanded per document, and 512 MiB per image. Selected originals and the final ZIP must each fit within 1 GiB, even when saving one copy. 1 GiB = 1,073,741,824 bytes.
+- Your browser can run out of memory below these limits. Try fewer documents or save images individually. **Cancel processing** keeps completed results; use **Retry** for interrupted documents.
 
 ### Regression tests and browser checks
 
@@ -224,29 +198,18 @@ The GitHub Pages version requires an initial HTML request, but the Office files 
 | Library | Version | License | Purpose |
 | --- | ---: | --- | --- |
 | JSZip | 3.10.1 | MIT or GPL-3.0-or-later | Reading Office Open XML ZIP packages and generating the output ZIP |
+| sax | 1.6.1 | BlueOak-1.0.0 | Parsing XML to identify images and trace where they are used |
 
 This project uses JSZip under its MIT terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
 ## Contributing
 
-Bug reports and feature proposals are welcome through GitHub Issues. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
+Bug reports and feature proposals are welcome through GitHub Issues. See [CONTRIBUTING.md](https://github.com/ttomohisa/htmlapps-office-image-extractor/blob/main/CONTRIBUTING.md) for development guidance.
 
 ## License
 
-Copyright © 2026 ttomohisa
+Copyright © 2026 Tomohisa Takagi
 
 Licensed under the [MIT License](LICENSE).
 
 Microsoft, Excel, PowerPoint, Word, and Office are trademarks of the Microsoft group of companies. This project is independent and is not affiliated with, endorsed by, or sponsored by Microsoft.
-
-## Image discovery in v1.1.0
-
-After adding documents, the drop target becomes a compact add-files control. The selection count and ZIP download are kept together; filters, sorting and image grouping are under **Filter & sort**. Expand a document for thumbnails, dimensions, original byte sizes and verified usage locations. Click a supported thumbnail to enlarge it. SVGs up to 16 MiB can be previewed when they do not contain active content or external resources. SVGs rejected for preview, EMF/WMF and other unsupported formats remain available as unchanged originals. Originals may include regions cropped out in Office; this is not an Office page/slide renderer.
-
-Filter by document, format, name/usage, minimum width/height or byte range; sort by source order, name, size or dimensions. Filters do not change selection. “Select matching images” applies across matching pages; global all/none still applies to every document. The toolbar reports selected images hidden by filters, and ZIP saves all selected occurrences.
-
-“Group identical images” is optional and checks exact bytes. Expand each group's sources to select individual copies. The separate “Save one copy” option adds a JSON provenance manifest; normal export retains every selected occurrence. Partial failures require an explicit decision before saving only successful originals.
-
-Cancel terminates background processing without removing completed results. Retry interrupted documents. Large-document warning starts above 256 MiB; ceilings are 1 GiB/document, 2 GiB input/session, 1 GiB selected originals and ZIP, 2 GiB expanded/document, 512 MiB/image and 100,000 ZIP entries. Preview ceilings are 32 megapixels and 16 MiB encoded bytes. 1 GiB = 1,073,741,824 bytes; phones may run out of memory well below these values. Usage metadata can be unavailable while original saving remains possible.
-
-Full third-party notices and build information are in Help. Processing, previews, grouping and downloads stay offline in the standalone HTML.
