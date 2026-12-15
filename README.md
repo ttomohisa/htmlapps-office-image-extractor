@@ -12,23 +12,31 @@
 
 ## Save images
 
-1. Click **Choose files** and select one or more documents. On a computer, you can also drop them into the file area. The picker stays available for adding more files.
-2. Open **Select images** under a document to check the thumbnails, dimensions, file sizes, and where each image appears. Click a supported thumbnail to enlarge it. The app can show PowerPoint slide numbers, Excel sheet names, and Word sections or headers, but not Word page numbers.
-3. Once all files have been inspected, click **Save** beside any image to download it, even if its box is unchecked. For a ZIP, check the images you want and click **Download selected images (.zip)**.
+1. Click **Choose files** to open one or more documents. On a computer, you can also drag files into the file area. You can add more files later.
+2. Open **Select images** under a document. The list shows thumbnails, dimensions and file sizes when available, plus any known slide numbers, sheet names, Word sections or headers. Word page numbers aren’t available.
+3. All images start selected. Check or uncheck individual images, an entire document or all documents. When processing finishes, click **Download selected images (.zip)**. For a single image, click **Save** beside it, even if it’s unchecked.
 
-Every image in a newly added document starts selected. You can change the selection for one image, one document, or all documents. **Clear all** asks for confirmation before removing the files and results from the current session. Clearing the session or removing the last document resets the filters, sort order, and ZIP options. It does not delete files from your device.
+Click a thumbnail to enlarge it. Use **Previous** and **Next** or the left and right arrow keys to browse the filtered results in order, even across pages and documents. **Include in ZIP** changes the selection for the image you’re viewing. **Save original** downloads just that image without changing the selection. You can still save a readable original if no preview is available.
 
 **Before sharing:** The embedded image can include parts cropped out in Office. Check the saved original, not just the portion visible on the page or slide.
 
-### Find a subset
+### Save only the matches
 
-**Filter & sort** can narrow the list by document, format, name or usage, minimum width or height, and size in bytes. Sort by source order, filename, file size, or pixel area. Each results page shows up to 100 items.
+Under **Filter & sort**, try a search such as `Slide 2`, `Header` or an Excel sheet name. You can use English or Japanese labels (`スライド 2`, `ヘッダー`) in either language. Search also covers document names, image names and internal paths. Choose a document or format, or open **More filters** for minimum width and height in pixels and a size range in bytes. You can sort by source order, filename, file size or pixel area.
 
-**Filtering does not change the ZIP selection.** To save only the matches, click **Select none across documents**, then **Select matching images**. This selects matches across all result pages. Check the selected total before downloading. Images hidden by a filter are still included if selected.
+**Filtering alone doesn’t change what goes into the ZIP.** The count beside the ZIP button tells you how many selected images the filters hide. These images are still included. To change the selection:
+
+- **Select matches only** replaces the entire selection with the matching images.
+- **Add matches** keeps the existing selection and adds the matches.
+- **Deselect matches** removes only the matching images from the selection.
+
+All three actions cover every results page, including collapsed documents. Each page shows up to 100 rows. If nothing matches, the actions are unavailable and your selection stays intact.
+
+**Clear filters** keeps the selection and sort order. **Clear all** asks before removing all documents and results from this session. Clearing the session or removing the last document also resets filters, sorting and ZIP options. It doesn’t delete files from your device.
 
 ### Identical images and ZIP contents
 
-**Group identical images** brings together files with exactly the same bytes. Expand **All sources / individual selection** to choose individual copies. Grouping alone does not remove any selected copies from the ZIP.
+**Group identical images** shows one row per set of byte-identical images. Expand **All sources / individual selection** to choose individual copies. In the enlarged view, **Include this copy in ZIP** affects only the copy on screen. The filter actions apply to all matching copies, not just the one shown. Grouping alone doesn’t remove copies from the ZIP.
 
 By default, the app puts each selected image in a folder named after its document. It resolves naming conflicts without overwriting files. For example:
 
@@ -57,7 +65,7 @@ Legacy `.xls`, `.ppt`, and `.doc` files are not supported. The app does not decr
 
 [Open the web app](https://ttomohisa.github.io/htmlapps-office-image-extractor/) without installing anything or creating an account. Use **JA** or **EN** to switch languages without clearing the files. Open **?** → **About this app** at the end of **How to use & notes** to check the version, MIT license, UTC build time, and third-party notices.
 
-For offline use, download [office-image-extractor.html](https://github.com/ttomohisa/htmlapps-office-image-extractor/blob/main/office-image-extractor.html) and open it in a current browser. The smaller self-extracting HTML requires `DecompressionStream` for gzip. If it cannot open, use the regular HTML instead.
+For offline use, download the regular `.html` file from the [latest release](https://github.com/ttomohisa/htmlapps-office-image-extractor/releases/latest) and open it in a browser. The ZIP contains both HTML versions. The smaller `.self-extract.html` version requires gzip support through `DecompressionStream`. If the app opens but can’t read local documents, try the regular version in a current Chrome or Firefox browser. See [Offline verification](VERIFY_OFFLINE.md) for checks you can run with sample files.
 
 ### Build and use it fully offline (advanced)
 
@@ -102,7 +110,9 @@ The legacy `/office-image-extractor.html` path is also generated as an alias for
 
 ## GitHub Release publishing
 
-A version bump in `app.config.json`, merged to `main` by the repository owner, triggers `.github/workflows/publish-release.yml`. The workflow builds and verifies both standalone HTML variants, runs Chromium `file://` browser QA, creates the annotated `vX.Y.Z` tag, and publishes a GitHub Release with HTML, self-extracting HTML, ZIP and SHA-256 checksums. It requires matching release notes in `docs/releases/vX.Y.Z.md` and does not tag or publish from PRs. Existing releases and tags are not overwritten.
+Pushing a change to `app.config.json` on `main`, including merging a version bump, starts `.github/workflows/publish-release.yml`. Prepare a new stable version and a matching `docs/releases/vX.Y.Z.md` file. After the Windows build and Chromium `file://` checks pass, the workflow tags the verified commit with an annotated `vX.Y.Z` tag and publishes the two HTML files, a ZIP and `SHA256SUMS.txt`.
+
+PRs run checks only. An existing release is skipped. If only the tag exists, the workflow can resume only when it points to the same commit. Pages deployment is separate.
 
 ## Development and build layout
 
@@ -127,7 +137,8 @@ This repository follows [`ttomohisa/htmlapps-template`](https://github.com/ttomo
 ├─ dist/index.self-extract.html        # Generated gzip self-extracting artifact
 └─ .github/workflows/
    ├─ build-standalone.yml              # Pull request build validation
-   └─ deploy-pages.yml                  # Automatic Pages deployment from main
+   ├─ deploy-pages.yml                  # Automatic Pages deployment from main
+   └─ publish-release.yml               # Versioned tag and GitHub Release
 ```
 
 Edit the files in `src/`. The builder generates the root-level `index.html` and `office-image-extractor.html` copies.
@@ -189,6 +200,7 @@ GitHub Pages serves the initial HTML. The app reads your documents, creates prev
 - Use synthetic Office files through the real file picker and drag/drop; check mixed-media counts and zero-image/error states.
 - Across at least three documents, try global all/none, per-document controls, and individual selection. Check the selected total, retained expansion, keyboard focus, and disabled global controls during pending work and export. Add another document after global none and confirm its images start selected.
 - Import synthetic documents with the same filename, byte size, and modification time but different contents, then a byte-identical copy with the same metadata. Confirm both different documents remain, only the copy is skipped, and selected ZIP paths and original image bytes are correct.
+- Search by slide number, Word header and sheet name in both languages. Check the hidden-selection count, one-step replacement, additive selection and deselection across pages. Browse the enlarged images and save an unchecked original without changing the ZIP selection.
 - Check individual **Save** without changing ZIP selection; switch Japanese/English and check desktop and 360px layouts.
 - Remove a document or confirm **Clear all** during pending work, then import again. Check that old results do not return; cancel/Esc/close/backdrop dismissal must preserve the session.
 - Open standalone and self-extracting outputs directly through `file://` where supported, and verify that processing does not transmit document data or make runtime network requests.

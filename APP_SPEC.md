@@ -13,8 +13,9 @@
 2. Choose one or more supported Office Open XML files. Desktop users can also drag and drop files.
 3. Wait for local inspection to complete.
 4. Review per-file image counts and skipped non-image media; select all/none across all documents beside the selected-image total, or expand a document to inspect filenames/formats and select images.
-5. Download selected images in one ZIP archive, or save individual originals.
-6. Clear the session through the in-app confirmation dialog. Never delete the source documents.
+5. Filter by location or other criteria. Explicitly replace, add to or narrow the ZIP selection. Review enlarged images in the same order as the results and choose individual copies.
+6. Download selected images in one ZIP archive, or save individual originals.
+7. Clear the session through the in-app confirmation dialog. Never delete the source documents.
 
 ## 3. Functional requirements
 
@@ -69,6 +70,8 @@ All processing happens in the browser. The app has no upload, account, analytics
 - The clear action requires explicit confirmation and cancel / Esc / close / backdrop tap leave the session intact.
 - Japanese and English UI fit at 320px width.
 - Global all/none updates every imported document and the selected total, preserves document expansion and keyboard focus, and leaves later imports initially selected. Per-document selection and individual original-image Save continue to work.
+- Filter operations preserve selection until a selection action is used. Verify matching-only, additive and subtractive actions against filtered-out selections, collapsed documents, multiple pages, groups and zero matches. Check that the ZIP contains the expected original bytes.
+- Confirm that a usage search works in either language and gives the same matches after switching languages. Enlarged previews must navigate the same filtered rows, preserve focus on close and keep individual saves independent from ZIP selection.
 - Same-metadata documents with different bytes are both retained and export their original images under unique document folders; byte-identical copies with the same metadata are skipped.
 - Regression coverage includes bounded multi-chunk comparison, overlapping imports, read failures, and removal/clear during pending work. Real-browser checks separately cover picker/drop, keyboard controls, downloads, and direct-file boot; test-only DOM/XML adapters are not evidence of browser verification.
 
@@ -87,7 +90,11 @@ All processing happens in the browser. The app has no upload, account, analytics
 - Lazy raster thumbnails and enlargement show known dimensions and file sizes. Unsupported formats, rejected SVGs, and oversized previews use a placeholder. Preview restrictions do not change a readable original or prevent it from being saved within export limits.
 - Presentation IDs determine slide order; workbook relationships determine named sheets; Word shows section/story affiliation, never inferred page numbers. Multiple uses and unknown references are retained.
 - Warn that original images can include cropped-out content and do not reproduce Office rendering.
-- Document/format/name/usage/dimension/byte filters and stable sorting do not mutate selection. Matching-image selection is distinct from global all/none. Hidden selected count is visible; ZIP includes all selected images. Page image results at 100 rows.
+- Filter by document, format, name, usage, dimensions and byte count. Keep minimum width and height (pixels) and minimum and maximum size (bytes) under More filters. Clearing filters preserves selection and sort order. Show at most 100 rows per page.
+- Search document and image names, internal paths, sheet names and both English and Japanese usage labels, regardless of UI language. Examples: `Slide 2`, `スライド 2`, `Header`, `ヘッダー`. Match a bare slide number by presentation order, not the internal part number or a numeric prefix. Keep Excel worksheet names literal and display hidden status in the selected language, retaining the v1 provenance JSON format. A usage match identifies the embedded media entry, not a newly rendered slide or a separate file for each reference.
+- Filtering, sorting, paging and grouping do not change ZIP selection. Next to the ZIP action, report selected images excluded by filters, even when the filter panel is closed. Do not count rows merely on another page, in a collapsed document or in an identical-image group as filtered out.
+- Select matches only replaces the entire selection. Add matches selects additional matches and Deselect matches clears only matches. Apply these to every matching occurrence across pages and documents, including matching group members. At zero matches, disable all three and keep the previous selection.
+- In the enlarged view, Previous/Next and the left/right arrow keys follow the filtered, sorted rows across pages and documents without wrapping. Grouped results represent one matching copy per row. Include in ZIP affects only the current copy, not its entire group. Save original downloads that copy without changing the ZIP selection. Show a placeholder for unavailable previews, keep readable originals downloadable and allow continued navigation.
 - Optional grouping requires fingerprint plus exact byte comparison, preserves occurrence selections/provenance and supports mixed groups. A separate explicit unique-copy export includes a JSON provenance manifest.
 - Warn above 256 MiB/document. Limit input to 1 GiB/document and 2 GiB/session, expanded data to 2 GiB/document, and each image to 512 MiB. Limit selected originals and the output ZIP to 1 GiB each. A GiB is 1,073,741,824 bytes.
 - Accept ordinary single-disk ZIP packages with STORE or DEFLATE compression. Do not imply that the configured 100,000-entry resource limit permits ZIP64: the reader rejects the 65,535-entry sentinel and ZIP64 metadata.
@@ -95,3 +102,7 @@ All processing happens in the browser. The app has no upload, account, analytics
 - Preview limits: 32 megapixels, 16 MiB encoded original, one decode at a time and 32 MiB thumbnail cache; object URLs and bitmaps are released.
 - Reject ambiguous ZIP paths/header conflicts, encrypted/unsupported archives and invalid image CRCs with actionable errors. Partial ZIP requires explicit confirmation, lists failed items and records omissions in its manifest.
 - JA/EN title metrics stay consistent. Preserve the supplied app artwork.
+
+## Release and distribution
+
+A push to `main` changing `app.config.json` triggers release validation. For a new stable version with matching notes in `docs/releases/`, successful Windows build and Chromium browser checks gate the annotated tag on the verified commit and publication of both HTML files, the ZIP and `SHA256SUMS.txt`. PR builds never publish. Preserve existing tags and releases. Package the two HTML variants unchanged, along with build manifests, both READMEs and their screenshots, offline verification instructions, app specification, changelog, version notes and licenses.

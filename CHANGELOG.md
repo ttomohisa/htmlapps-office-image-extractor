@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- Replace the ZIP selection with matching images in one step, or add and deselect matches across all result pages. Show how many selected images filters hide next to the ZIP action.
+- Search by Japanese or English usage labels, including slide numbers and Word headers, and by Excel sheet name. Keep numeric filters under More filters.
+- Browse enlarged images across documents with Previous, Next and the arrow keys. Change the current copy’s ZIP selection or save its original independently.
+- Simplify the file picker and mobile layout. Move the version and UTC build details to the end of Help, retain desktop footer details and hide drag instructions on touch devices without hover.
+- Report unsupported files even if no document was accepted. Drop stale document and format filters, and reset view and ZIP options when the last document is removed.
+- Avoid reopening the same document for every image while grouping identical copies. Keep exact byte comparisons and per-copy selection.
+- Refresh both READMEs, Help, screenshots and offline checks. Include the screenshot files and verification guide in the release ZIP.
+
 ## 1.1.1 - 2026-11-05
 
 - Shrink the Office drop target after adding documents and hide the empty results area until it is needed.
@@ -15,16 +25,6 @@
 - Move package processing and export into terminable Workers with generous resource budgets, CRC/path validation and explicit partial-save recovery.
 - Explain uncropped originals, stabilize bilingual titles, move complete licenses into Help and replace the drop icon.
 - Preserve offline standalone/self-extract HTML and strict document-byte deduplication. Add unit, worker lifecycle and real-browser regression coverage.
-
-
-## Unreleased — mobile Help layout
-
-- Hide the informational footer at 520px and below; move existing build information to the end of Help without changing functional bottom controls.
-- Preserve localized build values, keyboard access, and existing visibility policies; standardize the exact local-processing label.
-
-## Unreleased
-
-- Clarify Japanese and English help by removing internal layout, implementation, and audit commentary while preserving usage guidance and cautions.
 
 ## 1.0.4 - 2026-10-10
 

@@ -61,3 +61,22 @@ test('Help retains its header while only its allocated body scrolls to build det
   assert.match(html, /#helpDialog \.dialog-header\s*\{[^}]*flex:\s*0 0 auto/);
   assert.match(html, /#helpDialog \.dialog-body\s*\{[^}]*min-height:\s*0[^}]*flex:\s*1 1 auto[^}]*max-height:\s*none[^}]*overflow:\s*auto/);
 });
+
+test('standalone Help includes bundled software notices and matches both notice files', () => {
+  const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8').replaceAll('\r', '').trim();
+  const notices = read('THIRD_PARTY_NOTICES.md');
+  assert.equal(read('THIRD-PARTY-NOTICES.txt'), notices);
+  const section = html.match(/<details class="license-notices">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(section);
+  const names = [...section.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
+  for (const name of ['JSZip', 'pako', 'zlib', 'immediate', 'lie', 'setimmediate', 'sax']) {
+    assert.ok(names.some(title => title.toLowerCase().split(' ')[0] === name.toLowerCase()), name);
+  }
+  const embedded = [...section.matchAll(/<pre>([\s\S]*?)<\/pre>/g)];
+  assert.equal(embedded.length, names.length);
+  for (const [i, match] of embedded.entries()) {
+    const text = match[1].replaceAll('\r', '').trim().replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+      .replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+    assert.ok(text.length > 100 && notices.includes(text), names[i]);
+  }
+});

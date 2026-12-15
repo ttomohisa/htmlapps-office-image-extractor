@@ -546,19 +546,167 @@
     .image-thumb { flex: 0 0 88px; width: 88px; height: 72px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-muted); padding: 3px; overflow: hidden; cursor: zoom-in; }
     .image-thumb:disabled { cursor: default; }
     .image-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .image-thumb img:not([src]) { visibility: hidden; }
+    .image-thumb img[data-failed], .image-thumb img:not([data-failed]) + span { display: none; }
     .image-thumb span { font-size: 10px; line-height: 1.3; display: block; color: var(--muted); }
     .image-usage { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .original-warning { margin: 12px 0; padding: 10px 12px; background: #fff8e6; color: #665122; border-radius: 8px; font-size: 12px; }
-    #previewDialog { width: min(1000px, calc(100% - 24px)); }
-    #previewImage { display: block; max-width: 100%; max-height: 65vh; margin: auto; object-fit: contain; }
-    .preview-meta { font-size: 12px; overflow-wrap: anywhere; }
+    #previewDialog {
+      width: min(1000px, calc(100% - 24px));
+      max-width: none;
+      max-height: calc(100dvh - 24px);
+      border: 0;
+      border-radius: 12px;
+    }
+    #previewDialog[open] { display: flex; flex-direction: column; }
+    .preview-header, .preview-actions { flex: none; display: flex; align-items: center; gap: 12px; }
+    .preview-header { padding: 5px 10px 5px 18px; }
+    #previewTitle { margin: 0 auto 0 0; font-size: 16px; }
+    .preview-nav { display: flex; align-items: center; gap: 8px; }
+    .preview-nav button, #closePreview {
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .preview-nav button:disabled { opacity: .38; cursor: default; }
+    .preview-nav button:hover:not(:disabled), #closePreview:hover { background: var(--surface-hover); }
+    #closePreview { color: var(--text); }
+    .preview-header svg { width: 19px; height: 19px; flex: none; }
+    #previewPosition { font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+    .preview-stage {
+      position: relative;
+      height: min(65dvh, 770px);
+      min-height: 0;
+      background: var(--surface-muted);
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    #previewImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    #previewStatus { margin: 0; padding: 12px; max-width: 42em; font-size: 14px; text-align: center; }
+    #previewStatus:empty, #previewSaveStatus:empty { display: none; }
+    .preview-info {
+      flex: none;
+      padding: 10px 18px 0;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      max-height: min(24dvh, 9em);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .preview-info p { margin: 0; }
+    .preview-info:focus-visible, .preview-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    #previewSaveStatus { color: var(--accent); font-weight: 600; }
+    #previewSaveStatus.is-error { color: var(--danger); }
+    #previewMeta { white-space: pre-line; }
+    .preview-info .preview-warning { margin-top: 4px; font-size: 12px; color: #72571a; }
+    .preview-actions { justify-content: space-between; padding: 10px 18px 14px; }
+    .preview-actions label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+    #previewSelected { margin: 0; width: 19px; height: 19px; accent-color: var(--accent); flex: none; cursor: pointer; }
+    #previewSelected:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    #previewSave { flex: none; min-height: 44px; border-radius: 7px; font-size: 14px; }
+    @media (max-width: 580px), (max-height: 420px) {
+      #previewTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .preview-header { padding-inline: 6px; gap: 4px; }
+      .preview-nav { flex: 1; justify-content: space-around; gap: 0; }
+      .preview-info { padding-inline: 12px; }
+      .preview-actions { padding: 8px 12px 12px; gap: 8px; }
+      .preview-actions label, #previewSave { font-size: 13px; }
+      #previewSave { padding-inline: 10px; }
+    }
+    @media (max-width: 380px), (max-height: 420px) {
+      .preview-nav span[data-i18n] { display: none; }
+    }
+    @media (min-width: 520px) and (max-height: 420px) {
+      #previewDialog[open] {
+        display: grid;
+        height: calc(100dvh - 24px);
+        grid-template-columns: minmax(0, 1fr) clamp(290px, 38%, 380px);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      .preview-stage { grid-row: 1 / 4; grid-column: 1; height: auto; }
+      .preview-info { min-height: 0; max-height: none; align-self: center; }
+    }
+    @media (max-height: 420px) {
+      .preview-header { padding-block: 2px; }
+      .preview-info { padding-top: 4px; }
+      .preview-actions { padding-block: 4px; }
+    }
     @media (max-width: 520px) { .image-thumb { flex-basis: 64px; width: 64px; height: 60px; } }
-    .filter-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
-    .filter-panel label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; min-width: 0; }
-    .filter-panel input, .filter-panel select { min-width: 0; width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: white; padding: 7px; font: inherit; color: var(--text); }
-    .export-option { display: block; margin: 12px 0; font-size: 12px; }
-    .image-row details { max-width: 260px; font-size: 11px; }
-    @media (max-width: 520px) { .image-row { flex-wrap: wrap; } .image-row details { flex-basis: 100%; max-width: 100%; } }
+    .filter-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 10px 12px; margin: 8px 0 0; }
+    .filter-panel[hidden] { display: none; }
+    .filter-panel label { display: grid; gap: 3px; min-width: 0; font-size: 12px; color: var(--muted); }
+    .filter-panel input, .filter-panel select {
+      width: 100%; min-width: 0; min-height: 44px; padding: 7px 2px; font: inherit; font-size: 14px; color: var(--text);
+      border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: var(--surface);
+    }
+    .filter-panel :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .filter-search { grid-column: 1 / -1; }
+    .search-field { position: relative; }
+    .search-field svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--accent); pointer-events: none; }
+    .search-field input { appearance: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px 8px 38px; font-size: 16px; }
+    .filter-details .button, .pagination .button { min-height: 44px; padding: 6px; border: 0; border-radius: 5px; font-size: 13px; font-weight: 600; background: transparent; color: var(--accent); }
+    .filter-details .button:hover:not(:disabled), .pagination .button:hover:not(:disabled) { background: var(--surface-muted); }
+    #advanced-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    #advanced-toggle::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+    #advanced-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    #advanced-filters { margin-top: 14px; }
+    .filter-options { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 12px; }
+    #filter-summary { margin: 0; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    #select-matching { padding-inline: 12px; background: var(--accent-soft); font-weight: 700; }
+    #select-matching:hover:not(:disabled) { color: white; background: var(--accent); }
+    #reset-filters { margin-left: auto; color: var(--muted); }
+    .duplicate-options { display: flex; gap: 0 16px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .export-option { display: flex; gap: 7px; align-items: center; min-height: 44px; font-size: 12px; line-height: 1.6; cursor: pointer; }
+    .export-option input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 13px; }
+    @media (min-width: 640px) {
+      .filter-panel { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.25fr) auto; }
+      #advanced-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 872px) {
+      .filter-panel { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1fr) auto; gap: 16px; }
+      .filter-search { grid-column: auto; }
+    }
+    @media (max-width: 639px) {
+      .filter-panel input { font-size: 16px; }
+    }
+    @media (max-width: 739px) {
+      .filter-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; margin-top: 4px; }
+      .filter-options .button { padding-inline: 2px; }
+      #filter-summary { grid-column: 1 / -2; }
+      #reset-filters { grid-area: 1 / -2; }
+      #select-matching { padding-inline: 2px; }
+      .duplicate-options { margin: 0; }
+      #group-button { padding-inline: 0; }
+    }
+    @media (max-width: 520px) {
+      .filter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #select-matching { grid-column: 1 / -1; }
+      .image-tools { row-gap: 0; }
+      .image-tools > span { flex-basis: 100%; }
+    }
+    .image-tools .button { min-height: 44px; padding-inline: 4px; border: 0; color: var(--accent); }
+    .image-row details { max-width: 260px; font-size: 12px; border: 0; border-radius: 0; overflow: visible; }
+    .image-row details summary { min-height: 44px; padding: 12px 2px; color: var(--accent); }
+    .image-row details .image-usage { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+    .image-row details input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+    @media (max-width: 739px) {
+      .image-row { flex-wrap: wrap; }
+      .image-row details { order: 1; flex-basis: 100%; max-width: 100%; }
+    }
 
     /* The file picker is a large landing target only until a document has been added. */
     .drop-zone.has-files { display: block; min-height: 0; padding: 10px 14px; text-align: left; border: 1px solid transparent; border-radius: 9px; background: var(--surface-muted); }
@@ -578,19 +726,19 @@
     .selection-buttons { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 6px; }
     .selection-buttons .button { min-height: 34px; padding: 4px 8px; border-color: transparent; font-size: 12px; color: var(--accent); }
     .selection-buttons .button:hover:not(:disabled) { border-color: var(--line); }
-    .results-actions > .button { min-height: 46px; flex: 0 0 auto; }
-    .results-secondary { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
-    .results-minor { display: flex; flex-wrap: wrap; gap: 7px; margin-left: auto; }
-    .results-minor .button { min-height: 38px; font-size: 12px; }
-    .filter-details { flex: 1 1 250px; min-width: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: none; }
-    .filter-details > summary { padding: 8px 2px; color: var(--accent); font-size: 13px; }
-    .filter-details[open] { flex-basis: 100%; order: 2; padding: 0 12px 12px; border: 1px solid var(--line); background: var(--surface); }
-    .filter-details[open] > summary { padding-top: 12px; }
-    .filter-details .filter-panel { margin-top: 6px; }
-    .filter-details .original-warning { margin-bottom: 0; }
-    .filter-details .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-details .pagination { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-details .export-option { line-height: 1.6; }
+    .zip-action { display: grid; gap: 6px; justify-items: end; flex: none; }
+    .zip-action .button { min-height: 46px; }
+    #hidden-selection { margin: 0; color: #825415; font-size: 12px; font-weight: 600; text-align: right; }
+    .results-secondary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 8px; }
+    .results-minor { grid-area: 1 / 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    .results-minor .button { min-height: 44px; font-size: 12px; }
+    .filter-details { grid-area: 1 / 1 / auto / -1; min-width: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+    .filter-details > summary { width: fit-content; max-width: calc(100% - 110px); min-height: 44px; padding: 12px 2px; color: var(--accent); font-size: 13px; }
+    .filter-details .original-warning { margin: 6px 0 0; }
+    @media (max-width: 560px) {
+      .results-secondary:has(#cancel-work:not([hidden])) .filter-details { grid-row: 2; }
+      .results-secondary:has(#cancel-work:not([hidden])) .results-minor { grid-column: 1 / -1; }
+    }
     .workspace.has-files .selection-notice { text-align: left; margin: 14px 2px 0; }
     .selection-notice:not(:empty) + .results-ui { margin-top: 9px; }
     @media (max-width: 520px) {
@@ -601,12 +749,13 @@
       .drop-zone.has-files strong { font-size: 12px; overflow-wrap: anywhere; }
       .drop-zone.has-files .choose-button { flex: none; padding: 7px 10px; font-size: 12px; }
       .results-actions { flex-direction: column; align-items: stretch; gap: 11px; }
-      .results-actions > .button { width: 100%; font-size: 14px; padding-inline: 8px; text-wrap: balance; }
-      .selection-buttons .button, .results-minor .button, .image-toggle, .remove-button { min-height: 44px; }
-      .results-secondary { gap: 5px; }
-      .filter-details { flex-basis: 100%; }
-      .results-minor { width: 100%; justify-content: flex-end; }
-      .results-minor .button { flex: 0 1 auto; }
+      .zip-action { justify-items: stretch; }
+      .zip-action .button { width: 100%; font-size: 14px; padding-inline: 8px; text-wrap: balance; }
+      #hidden-selection { text-align: center; }
+      .selection-buttons .button, .image-toggle, .remove-button { min-height: 44px; }
+      .results-minor .button { padding-inline: 10px; }
+      .filter-details > summary { max-width: calc(100% - 98px); }
+      .selection-buttons .button { padding-inline: 5px; }
     }
   </style>
 </head>
@@ -681,38 +830,57 @@
               <button id="select-none-images" class="button" type="button" disabled data-i18n="selectNoImages">全画像の選択を解除</button>
             </div>
           </div>
-          <button id="download-button" class="button primary" type="button" disabled data-i18n="downloadZip">選択した画像をZIPで保存</button>
+          <div class="zip-action">
+            <button id="download-button" class="button primary" type="button" disabled aria-describedby="hidden-selection" data-i18n="downloadZip">選択した画像をZIPで保存</button>
+            <p id="hidden-selection" role="status" aria-live="polite" hidden></p>
+          </div>
         </div>
         <div class="results-secondary">
           <details class="filter-details" id="filter-details">
-            <summary data-i18n="filterSettings">絞り込み・並べ替え</summary>
-            <div class="filter-panel" aria-label="Image filters">
-              <label><span data-i18n="searchImages"></span><input id="filter-text" type="search" data-filter="text"></label>
+            <summary><span data-i18n="filterSettings">絞り込み・並べ替え</span><span id="filter-count"></span></summary>
+            <div class="filter-panel">
+              <label class="filter-search">
+                <span data-i18n="searchImages"></span>
+                <span class="search-field">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                  <input id="filter-text" type="search" data-filter="text">
+                </span>
+              </label>
               <label><span data-i18n="documentFilter"></span><select id="filter-document" data-filter="documentId"></select></label>
               <label><span data-i18n="formatFilter"></span><select id="filter-format" data-filter="format"></select></label>
-              <label><span data-i18n="minWidth"></span><input id="filter-width" type="number" min="0" data-filter="minWidth"></label>
-              <label><span data-i18n="minHeight"></span><input id="filter-height" type="number" min="0" data-filter="minHeight"></label>
-              <label><span data-i18n="minBytes"></span><input id="filter-min-bytes" type="number" min="0" data-filter="minBytes"></label>
-              <label><span data-i18n="maxBytes"></span><input id="filter-max-bytes" type="number" min="0" data-filter="maxBytes"></label>
               <label><span data-i18n="sortImages"></span><select id="image-sort"><option value="source" data-i18n="sourceOrder"></option><option value="name" data-i18n="nameOrder"></option><option value="size" data-i18n="sizeOrder"></option><option value="dimensions" data-i18n="dimensionsOrder"></option></select></label>
+              <button id="advanced-toggle" class="button" type="button" aria-expanded="false" aria-controls="advanced-filters">
+                <span><span data-i18n="moreFilters"></span><span id="advanced-count"></span></span>
+              </button>
+            </div>
+            <div class="filter-panel" id="advanced-filters" hidden>
+              <label><span data-i18n="minWidth"></span><input id="filter-width" type="number" min="0" inputmode="numeric" data-filter="minWidth"></label>
+              <label><span data-i18n="minHeight"></span><input id="filter-height" type="number" min="0" inputmode="numeric" data-filter="minHeight"></label>
+              <label><span data-i18n="minBytes"></span><input id="filter-min-bytes" type="number" min="0" inputmode="numeric" data-filter="minBytes"></label>
+              <label><span data-i18n="maxBytes"></span><input id="filter-max-bytes" type="number" min="0" inputmode="numeric" data-filter="maxBytes"></label>
             </div>
             <div class="filter-options">
-              <button id="select-matching" class="button" data-i18n="selectMatching"></button>
-              <button id="clear-matching" class="button" data-i18n="clearMatching"></button>
-              <button id="group-button" class="button" data-i18n="groupIdentical"></button>
+              <p id="filter-summary" role="status"></p>
+              <button id="select-matching" class="button" type="button" data-i18n="selectMatching"></button>
+              <button id="add-matching" class="button" type="button" data-i18n="addMatching"></button>
+              <button id="clear-matching" class="button" type="button" data-i18n="clearMatching"></button>
+              <button id="reset-filters" class="button" type="button" data-i18n="resetFilters"></button>
             </div>
-            <p id="filter-summary" role="status" class="hint"></p>
-            <div id="image-pagination" class="pagination">
-              <button id="previous-page" class="button" data-i18n="previous"></button>
-              <button id="next-page" class="button" data-i18n="next"></button>
+            <div class="duplicate-options">
+              <button id="group-button" class="button" type="button" data-i18n="groupIdentical"></button>
+              <label class="export-option"><input id="unique-export" type="checkbox"> <span data-i18n="uniqueExport"></span></label>
             </div>
-            <label class="export-option"><input id="unique-export" type="checkbox"> <span data-i18n="uniqueExport"></span></label>
             <p class="original-warning" data-i18n="originalWarning"></p>
           </details>
           <div class="results-minor">
             <button id="cancel-work" class="button" type="button" disabled data-i18n="stopWork">処理を中止</button>
             <button id="clear-button" class="button danger" type="button" disabled data-i18n="clearAll">すべてクリア</button>
           </div>
+        </div>
+        <div id="image-pagination" class="pagination">
+          <button id="previous-page" class="button" data-i18n="previous"></button>
+          <span id="page-number" role="status"></span>
+          <button id="next-page" class="button" data-i18n="next"></button>
         </div>
       </div>
       <section id="file-list" class="file-list" aria-live="polite"><div class="empty" data-i18n="noFiles">ファイルはまだ選択されていません。</div></section>
@@ -762,8 +930,9 @@
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
         <li><span data-i18n="helpStep1">「ファイルを選択」でExcel、PowerPoint、Wordのファイルを開きます。</span><span class="help-drop" data-i18n="helpDrop">選択欄へのドラッグ＆ドロップも使えます。</span></li>
-        <li data-i18n="helpStep2">「画像を選択」で保存する画像を選びます。</li>
-        <li data-i18n="helpStep3">選択した画像をZIPにまとめるか、各画像の「保存」で1枚ずつ保存します。</li>
+        <li data-i18n="helpStep2">最初は全画像が選択されています。「画像を選択」で一覧を開きます。サムネイルを押すと、拡大したまま前後の画像に移って選べます。</li>
+        <li data-i18n="helpFilter">「絞り込み・並べ替え」で「スライド 2」やシート名を検索できます。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。</li>
+        <li data-i18n="helpStep3">読み込み後、選択した画像をZIPで保存します。1枚だけなら、選択に関係なく一覧の「保存」か拡大画面の「元画像を保存」を使えます。</li>
       </ol>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
       <p data-i18n="helpPrivacyBody">ファイルの読み取りからZIPの作成まで、すべてブラウザー内で行います。ファイルを外部に送信しません。保存したHTMLはオフラインでも使えます。</p>
@@ -771,7 +940,7 @@
       <ul>
         <li data-i18n="helpNoteLegacy">旧形式の .xls / .ppt / .doc には対応していません。</li>
         <li data-i18n="helpNoteEncrypted">パスワード保護されたファイル、破損したファイルは読み込めない場合があります。</li>
-        <li data-i18n="helpNoteLinked">外部リンク参照の画像ではなく、Officeファイル内に埋め込まれた画像だけを抽出します。</li>
+        <li data-i18n="helpNoteLinked">文書内に埋め込まれた画像だけを抽出します。音声、動画、外部リンクの画像は対象外です。</li>
         <li data-i18n="helpNoteDuplicates"></li>
         <li data-i18n="helpNoteMemory">大きい文書や大量のファイルでは多くのメモリを使用します。処理できない場合は、文書の数やサイズを減らしてください。</li>
         <li data-i18n="helpNoteFormats">EMF、WMF、SVG、TIFFなども元形式のまま抽出します。表示可否はOSやアプリに依存します。</li>
@@ -820,13 +989,13 @@ SOFTWARE.</pre>
             <section>
                 <h2>JSZip v3.10.1</h2>
                 <p>
-                    Copyright (c) 2009–2016 Stuart Knightley, David Duponchel,
+                    Copyright (c) 2009-2016 Stuart Knightley, David Duponchel,
                     Franz Buchinger, and António Afonso.
                 </p>
                 <p>Licensed under the MIT License.</p>
                 <pre>MIT License
 
-Copyright (c) 2009–2016 Stuart Knightley, David Duponchel,
+Copyright (c) 2009-2016 Stuart Knightley, David Duponchel,
 Franz Buchinger, and António Afonso
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -854,12 +1023,12 @@ SOFTWARE.</pre>
                     Included through JSZip for DEFLATE compression and decompression support.
                 </p>
                 <p>
-                    Copyright (c) 2014-2017 Vitaly Puzrin and Andrey Tupitsin
+                    Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
                 </p>
                 <p>Licensed under the MIT License.</p>
-                <pre>MIT License
+                <pre>(The MIT License)
 
-Copyright (c) 2014-2017 Vitaly Puzrin and Andrey Tupitsin
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -868,22 +1037,23 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre>
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
             </section>
 
             <section>
                 <h2>zlib</h2>
                 <p>pako includes code derived from zlib.</p>
-                <pre>Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler
+                <pre>(C) 1995-2013 Jean-loup Gailly and Mark Adler
+(C) 2014-2017 Vitaly Puzrin and Andrey Tupitsin
 
 This software is provided 'as-is', without any express or implied
 warranty. In no event will the authors be held liable for any damages
@@ -894,15 +1064,81 @@ including commercial applications, and to alter it and redistribute it
 freely, subject to the following restrictions:
 
 1. The origin of this software must not be misrepresented; you must not
-   claim that you wrote the original software. If you use this software
-   in a product, an acknowledgment in the product documentation would be
-   appreciated but is not required.
-
+  claim that you wrote the original software. If you use this software
+  in a product, an acknowledgment in the product documentation would be
+  appreciated but is not required.
 2. Altered source versions must be plainly marked as such, and must not be
-   misrepresented as being the original software.
-
+  misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.</pre>
             </section>
+            <section>
+                <h2>immediate 3.0.6</h2>
+                <p>Bundled in JSZip 3.10.1.</p>
+                <pre>MIT License
+
+Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </section>
+
+            <section>
+                <h2>lie 3.3.0</h2>
+                <p>Bundled in JSZip 3.10.1.</p>
+                <pre>MIT License
+
+Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </section>
+
+            <section>
+                <h2>setimmediate 1.0.5</h2>
+                <p>Bundled in JSZip 3.10.1.</p>
+                <pre>MIT License
+
+Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </section>
+
         <section><h2>sax 1.6.1</h2><pre># Blue Oak Model License
 
 Version 1.0.0
@@ -965,8 +1201,36 @@ software or this license, under any kind of legal claim.***
   </dialog>
 
   <dialog id="previewDialog" aria-labelledby="previewTitle">
-    <div class="dialog-header"><h2 id="previewTitle" data-i18n="previewTitle">元画像のプレビュー</h2><button id="closePreview" class="button" type="button" data-i18n="close">閉じる</button></div>
-    <div class="dialog-body"><p id="previewMeta" class="preview-meta"></p><img id="previewImage" alt=""><p id="previewStatus" role="status"></p><p class="original-warning" data-i18n="originalWarning"></p></div>
+    <div class="preview-header">
+      <h2 id="previewTitle" data-i18n="previewTitle">元画像のプレビュー</h2>
+      <div class="preview-nav">
+        <button type="button" id="previewPrevious" data-i18n-aria-label="previewPrevious" aria-keyshortcuts="ArrowLeft">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+          <span data-i18n="previous">前へ</span>
+        </button>
+        <span aria-live="polite" aria-atomic="true"><span id="previewPosition"></span><span id="previewCurrentName" class="sr-only"></span></span>
+        <button type="button" id="previewNext" data-i18n-aria-label="previewNext" aria-keyshortcuts="ArrowRight">
+          <span data-i18n="next">次へ</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <button id="closePreview" type="button" data-i18n-aria-label="close" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="previewStage" class="preview-stage" tabindex="-1">
+      <img id="previewImage" alt="" hidden>
+      <p id="previewStatus" role="status"></p>
+    </div>
+    <div id="previewInfo" class="preview-info" tabindex="0">
+      <p id="previewSaveStatus" role="status"></p>
+      <p id="previewMeta"></p>
+      <p class="preview-warning" data-i18n="previewWarning"></p>
+    </div>
+    <div class="preview-actions">
+      <label><input type="checkbox" id="previewSelected"><span id="previewSelectionText"></span></label>
+      <button id="previewSave" class="button primary" type="button" data-i18n="previewSave">元画像を保存</button>
+    </div>
   </dialog>
   <!-- ZIP reader/writer dependency -->
   <script>
@@ -1051,6 +1315,8 @@ software or this license, under any kind of legal claim.***
       const jobs = new window.OfficeJobs([window.StandaloneAssets.text("jszip", "main"), window.StandaloneAssets.text("sax", "main"), window.StandaloneAssets.text("office", "worker")].join("\n;\n"));
       const { previewEligible, PreviewCache } = window.OfficeView;
       const thumbnailCache = new PreviewCache();
+      const thumbnailFailures = new WeakMap();
+      const ORIGINAL_IMAGE_LIMIT = 512 * 1024 * 1024; // Must match office-worker.js limits.image.
       const filterDefaults = { text: "", documentId: "", format: "", minWidth: 0, minHeight: 0, minBytes: 0, maxBytes: 0 };
       const filterState = { ...filterDefaults };
       const filterFields = [
@@ -1058,8 +1324,10 @@ software or this license, under any kind of legal claim.***
         ["filter-width", "minWidth"], ["filter-height", "minHeight"],
         ["filter-min-bytes", "minBytes"], ["filter-max-bytes", "maxBytes"]
       ];
-      let imageSort = "source", imagePage = 0, duplicateGroups = [], grouping = false, isGrouping = false;
-      let previewEpoch = 0, previewLoading = false, previewUrl = null, previewReturn = null;
+      let imageSort = "source", imagePage = 0, grouping = false, isGrouping = false;
+      const duplicateGroups = new Map();
+      let previewEpoch = 0, previewLoading = false, previewUrl = null, previewSession = null;
+      let previewsPaused = false;
       const APP_CONFIG = window.AppBuild.config;
       const BUILD_MANIFEST = window.AppBuild.manifest;
       const SUPPORTED_FILE_PATTERN =
@@ -1098,27 +1366,31 @@ software or this license, under any kind of legal claim.***
           dropMoreTitle: "Officeファイルを追加",
           vectorImage: "ベクター画像",
           unknownDimensions: "寸法不明",
-          searchImages: "検索（名前・使用箇所）",
+          searchImages: "画像名・使用箇所を検索",
+          searchExample: "スライド 2、ヘッダーなど",
           documentFilter: "文書",
           formatFilter: "形式",
-          minWidth: "幅 ≥ px",
-          minHeight: "高さ ≥ px",
-          minBytes: "容量 ≥ B",
-          maxBytes: "容量 ≤ B",
+          moreFilters: "詳細条件",
+          resetFilters: "条件をクリア",
+          minWidth: "最小幅 (px)",
+          minHeight: "最小高さ (px)",
+          minBytes: "最小容量 (B)",
+          maxBytes: "最大容量 (B)",
           sortImages: "並べ替え",
           sourceOrder: "元の順序",
           nameOrder: "名前",
           sizeOrder: "容量の大きい順",
           dimensionsOrder: "寸法の大きい順",
-          selectMatching: "該当画像を選択",
+          selectMatching: "該当画像だけを選択",
+          addMatching: "選択に追加",
           clearMatching: "該当画像を解除",
           groupIdentical: "同一画像をまとめる",
           ungroup: "まとめ表示を解除",
           grouping: "同一画像を確認中…",
           allDocuments: "すべての文書",
           allFormats: "すべての形式",
-          matches: "件が該当",
-          hiddenSelected: "件は絞り込みで非表示のまま選択中",
+          matches: "{count}枚が該当",
+          hiddenSelected: "条件外の{count}枚も保存対象です",
           previous: "前へ",
           next: "次へ",
           uniqueExport: "同一バイトの画像は1枚だけ保存（出典対応表JSONを同梱）",
@@ -1126,13 +1398,25 @@ software or this license, under any kind of legal claim.***
           groupSources: "すべての出典・個別選択",
 
           previewTitle: "元画像のプレビュー",
-          previewUnavailable: "プレビュー非対応・原本保存可",
+          previewPrevious: "前の画像",
+          previewNext: "次の画像",
+          previewSelect: "ZIPに含める",
+          previewSelectCopy: "この1枚をZIPに含める",
+          previewSave: "元画像を保存",
+          previewSaving: "保存を準備中…",
+          previewWarning: "Officeでトリミングした範囲の外側も含まれることがあります。",
+          previewUnavailable: "プレビューなし",
           previewLoading: "プレビューを準備中…",
-          previewError: "表示できません。原本保存は利用できます。",
+          previewError: "プレビューできませんが、元画像は保存できます。",
           originalWarning: "抽出するのは元画像です。Officeでトリミングした範囲の外側も含まれる場合があります。スライド・ページの見た目や図形・グラフを再現する機能ではありません。",
           unknownUsage: "参照未検出／不明",
           slideUsage: "スライド",
+          slideMasterDetail: "スライドマスター",
+          slideLayoutDetail: "レイアウト",
+          notesSlideDetail: "ノート",
+          notesMasterDetail: "ノートマスター",
           sheetUsage: "シート",
+          hiddenSheet: "（非表示）",
           bodyUsage: "本文・セクション",
           headerUsage: "ヘッダー",
           footerUsage: "フッター",
@@ -1190,8 +1474,9 @@ software or this license, under any kind of legal claim.***
           helpBasicsTitle: "基本操作",
           helpStep1: "「ファイルを選択」でExcel、PowerPoint、Wordのファイルを開きます。",
           helpDrop: "選択欄へのドラッグ＆ドロップも使えます。",
-          helpStep2: "最初はすべての画像が選択されています。全ファイルをまとめて選択・解除するか、「画像を選択」でファイルごとに調整します。音声や動画は対象外です。",
-          helpStep3: "解析が終わったら、選択した画像をZIPにまとめて保存します。各画像の「保存」では、選択状態にかかわらず元画像を1枚だけ保存できます。",
+          helpStep2: "最初は全画像が選択されています。「画像を選択」で一覧を開きます。サムネイルを押すと、拡大したまま前後の画像に移って選べます。",
+          helpFilter: "「絞り込み・並べ替え」で「スライド 2」やシート名を検索できます。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。",
+          helpStep3: "読み込み後、選択した画像をZIPで保存します。1枚だけなら、選択に関係なく一覧の「保存」か拡大画面の「元画像を保存」を使えます。",
           helpPrivacyTitle: "プライバシー",
           helpPrivacyBody: "ファイルの読み取りからZIPの作成まで、すべてブラウザー内で行います。ファイルを外部に送信しません。保存したHTMLはオフラインでも使えます。",
           helpNotesTitle: "注意事項",
@@ -1199,7 +1484,7 @@ software or this license, under any kind of legal claim.***
           helpNoteEncrypted: "パスワード保護されたファイル、破損したファイルは読み込めない場合があります。",
           helpNoteDuplicates: "名前・サイズ・更新日時が同じファイルは、内容も完全に同じと確認できた場合のみ重複として除外します。確認できなかった場合は警告を表示し、そのファイルも読み込みます。",
           helpNoteMemory: "大きい文書や大量のファイルでは多くのメモリを使用します。処理できない場合は、文書の数やサイズを減らしてください。",
-          helpNoteLinked: "外部リンク参照の画像ではなく、Officeファイル内に埋め込まれた画像だけを抽出します。",
+          helpNoteLinked: "文書内に埋め込まれた画像だけを抽出します。音声、動画、外部リンクの画像は対象外です。",
           helpNoteFormats: "EMF、WMF、SVG、TIFFなども元形式のまま抽出します。表示可否はOSやアプリに依存します。",
           queued: "処理待ち…",
           reading: "Officeファイルを読み込み中…",
@@ -1240,27 +1525,31 @@ software or this license, under any kind of legal claim.***
           dropMoreTitle: "Add more Office files",
           vectorImage: "Vector image",
           unknownDimensions: "Dimensions unavailable",
-          searchImages: "Search name / usage",
+          searchImages: "Search by name or location",
+          searchExample: "Slide 2, Header…",
           documentFilter: "Document",
           formatFilter: "Format",
-          minWidth: "Width ≥ px",
-          minHeight: "Height ≥ px",
-          minBytes: "Size ≥ B",
-          maxBytes: "Size ≤ B",
+          moreFilters: "More filters",
+          resetFilters: "Clear filters",
+          minWidth: "Min width (px)",
+          minHeight: "Min height (px)",
+          minBytes: "Min size (B)",
+          maxBytes: "Max size (B)",
           sortImages: "Sort",
           sourceOrder: "Source order",
           nameOrder: "Name",
-          sizeOrder: "Largest bytes first",
-          dimensionsOrder: "Largest dimensions first",
-          selectMatching: "Select matching images",
-          clearMatching: "Clear matching selection",
+          sizeOrder: "Size ↓",
+          dimensionsOrder: "Pixels ↓",
+          selectMatching: "Select matches only",
+          addMatching: "Add matches",
+          clearMatching: "Deselect matches",
           groupIdentical: "Group identical images",
           ungroup: "Ungroup images",
           grouping: "Checking identical images…",
           allDocuments: "All documents",
           allFormats: "All formats",
-          matches: { one: "matching image", other: "matching images" },
-          hiddenSelected: { one: "selected image hidden by filters", other: "selected images hidden by filters" },
+          matches: { one: "{count} matching image", other: "{count} matching images" },
+          hiddenSelected: { one: "{count} selected image hidden by filters", other: "{count} selected images hidden by filters" },
           previous: "Previous",
           next: "Next",
           uniqueExport: "Save one copy of byte-identical images (include JSON provenance manifest)",
@@ -1268,13 +1557,25 @@ software or this license, under any kind of legal claim.***
           groupSources: "All sources / individual selection",
 
           previewTitle: "Original image preview",
-          previewUnavailable: "No preview; original available",
+          previewPrevious: "Previous image",
+          previewNext: "Next image",
+          previewSelect: "Include in ZIP",
+          previewSelectCopy: "Include this copy in ZIP",
+          previewSave: "Save original",
+          previewSaving: "Preparing download…",
+          previewWarning: "The original may include areas cropped out in Office.",
+          previewUnavailable: "No preview",
           previewLoading: "Preparing preview…",
           previewError: "Cannot preview. You can still save the original.",
           originalWarning: "These are original embedded images. They may include areas cropped out in Office. This does not reproduce slide/page appearance, shapes or charts.",
           unknownUsage: "Reference not detected / unknown",
           slideUsage: "Slide",
+          slideMasterDetail: "Slide master",
+          slideLayoutDetail: "Slide layout",
+          notesSlideDetail: "Notes",
+          notesMasterDetail: "Notes master",
           sheetUsage: "Sheet",
+          hiddenSheet: " (hidden)",
           bodyUsage: "Body · section",
           headerUsage: "Header",
           footerUsage: "Footer",
@@ -1304,7 +1605,7 @@ software or this license, under any kind of legal claim.***
           selectAll: "Select all",
           batchSelection: "Image selection across all documents",
           selectAllImages: "Select all images",
-          selectNoImages: "Select none across documents",
+          selectNoImages: "Deselect all images",
           checkingDuplicates: "Checking for duplicate files…",
           checkingFiles: "Checking {count} pending file(s)…",
           duplicateCheckFailed: "Duplicate check failed; this file is also being inspected.",
@@ -1332,8 +1633,9 @@ software or this license, under any kind of legal claim.***
           helpBasicsTitle: "Basics",
           helpStep1: "Choose one or more Excel, PowerPoint, or Word files.",
           helpDrop: " You can also drag and drop them into the file area.",
-          helpStep2: "All images start selected. Select or clear all images across files, or use Select images to choose individual ones. Audio and video are excluded.",
-          helpStep3: "When processing finishes, download the selected images as a ZIP. Use Save beside any image to download the original, even if it’s not selected.",
+          helpStep2: "All images start selected. Open Select images, then click a thumbnail to browse enlarged images and choose which to include in the ZIP.",
+          helpFilter: "Search for “Slide 2” or a sheet name under Filter & sort. Filtering keeps your selection. Choose Select matches only to replace it.",
+          helpStep3: "When processing finishes, download the selection as a ZIP. To save one image, even if unchecked, use Save in the list or Save original in the preview.",
           helpPrivacyTitle: "Privacy",
           helpPrivacyBody: "Your browser reads the files, extracts the images, and creates the ZIP. This app does not send your files anywhere. A saved copy of this app works offline.",
           helpNotesTitle: "Notes",
@@ -1341,7 +1643,7 @@ software or this license, under any kind of legal claim.***
           helpNoteEncrypted: "Password-protected or corrupted files may not be readable.",
           helpNoteDuplicates: "Files with the same name, size, and modification time are skipped only after exact byte equality is verified. Failed checks show a warning and keep the file for inspection.",
           helpNoteMemory: "Large documents or batches can use substantial memory. If processing fails, use fewer or smaller documents.",
-          helpNoteLinked: "Only images embedded in the Office package are extracted; externally linked images are not included.",
+          helpNoteLinked: "Only embedded images are extracted. Audio, video and externally linked images are excluded.",
           helpNoteFormats: "Formats such as EMF, WMF, SVG, and TIFF are extracted unchanged. Preview support depends on your OS and applications.",
           queued: "Waiting…",
           reading: "Reading Office package…",
@@ -1388,6 +1690,13 @@ software or this license, under any kind of legal claim.***
       const selectNoImages = $("#select-none-images");
       const languageButton = $("#languageButton");
       const helpDialog = $("#helpDialog");
+      const previewDialog = $("#previewDialog");
+      const previewImage = $("#previewImage");
+      const previewPrevious = $("#previewPrevious");
+      const previewNext = $("#previewNext");
+      const previewSelected = $("#previewSelected");
+      const previewSave = $("#previewSave");
+      const previewSaveStatus = $("#previewSaveStatus");
       const toast = $("#toast");
 
       const AppConfirm = (() => {
@@ -1510,7 +1819,21 @@ software or this license, under any kind of legal claim.***
 
       function formatBytes(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GiB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MiB" : n >= 1024 ? (n / 1024).toFixed(1) + " KiB" : n + " B"; }
       function imageDimensions(image) { return image.mime === "image/svg+xml" ? translate("vectorImage") : image.width && image.height ? `${image.width} × ${image.height} px` : translate("unknownDimensions"); }
-      function usageText(image) { return image.usages?.length ? image.usages.map(u => `${translate(u.kind + "Usage")} ${u.label || u.order || ""}${u.detail && !["drawing", "vmlDrawing"].includes(u.detail) ? " (" + u.detail + ")" : ""}`).join(" · ") : translate("unknownUsage"); }
+      function usageLabel(usage, locale) {
+        const labels = translations[locale];
+        if (!usage) return labels.unknownUsage;
+        const { kind, label, order, detail } = usage;
+        const hidden = kind === "sheet" && usage.hidden === true ? labels.hiddenSheet : "";
+        const source = labels[detail + "Detail"];
+        const extra = source ? " (" + source + ")" : "";
+        return (labels[kind + "Usage"] + " " + (label || order || "")).trimEnd() + hidden + extra;
+      }
+      function usageText(image) {
+        return image.usages?.length ? image.usages.map(u => usageLabel(u, language)).join(" · ") : translate("unknownUsage");
+      }
+      function usageAliases(usage) {
+        return [usageLabel(usage, "ja"), usageLabel(usage, "en")];
+      }
       function errorText(code) { return translate("error" + (translations.en["error" + code] ? code : "UNKNOWN")); }
       function statusText(record) {
         if (record.error) return errorText(record.errorCode);
@@ -1547,16 +1870,74 @@ software or this license, under any kind of legal claim.***
         return parts.join(" ");
       }
 
-      function matchingImages() { return window.OfficeView.visibleOccurrences(records.flatMap(r => r.images || []), filterState, imageSort); }
-      function groupMembers(image) { const ids = duplicateGroups.find(g => g.includes(image.id)); return ids ? ids.map(id => occurrence(id)?.image).filter(Boolean) : [image]; }
-      function groupLabel(image) { const members = groupMembers(image); return members.length > 1 ? `${members.filter(i => i.selected).length}/${members.length} ${translate("copies")}` : ""; }
-      function groupDetails(image) { const members = grouping ? groupMembers(image) : []; return members.length > 1 ? `<details><summary>${escapeHtml(translate("groupSources"))}</summary>${members.map(i => `<label class="image-usage"><input type="checkbox" data-member-id="${i.id}" data-focus-key="member-${i.id}" ${i.selected ? "checked" : ""}> ${escapeHtml(i.documentName + " / " + i.name + " · " + usageText(i))}</label>`).join("")}</details>` : ""; }
+      function matchingImages() { return window.OfficeView.visibleOccurrences(records.flatMap(r => r.images || []), filterState, imageSort, usageAliases); }
+      function clearGroups() {
+        grouping = false;
+        duplicateGroups.clear();
+      }
+
+      function indexGroups(groups) {
+        // All rows in a group share the same occurrence references, including filtered-out rows.
+        const byId = new Map();
+        for (const record of records) {
+          for (const image of record.images || []) byId.set(image.id, image);
+        }
+        duplicateGroups.clear();
+        for (const ids of groups) {
+          if (ids.length < 2) continue;
+          const members = ids.map(id => byId.get(id)).filter(Boolean);
+          for (const image of members) duplicateGroups.set(image.id, members);
+        }
+      }
+
+      function groupMembers(image) {
+        return duplicateGroups.get(image.id) || [image];
+      }
+
+      function groupLabel(image) {
+        const members = duplicateGroups.get(image.id);
+        return members ? `${members.filter(i => i.selected).length}/${members.length} ${translate("copies")}` : "";
+      }
+
+      function groupDetails(image) {
+        const members = duplicateGroups.get(image.id);
+        if (!members) return "";
+        return `<details data-sources-id="${members[0].id}">
+          <summary data-focus-key="sources-${members[0].id}">${escapeHtml(translate("groupSources"))}</summary>
+          ${members.map(i => `<label class="image-usage">
+            <input type="checkbox" data-member-id="${i.id}" data-focus-key="member-${i.id}" ${isExporting() ? "disabled" : ""} ${i.selected ? "checked" : ""}>
+            ${escapeHtml(i.documentName + " / " + i.name + " · " + usageText(i))}
+          </label>`).join("")}
+        </details>`;
+      }
+
+      function showAdvancedFilters(open) {
+        $("#advanced-filters").hidden = !open;
+        $("#advanced-toggle").setAttribute("aria-expanded", String(open));
+      }
+
+      function resetFilters() {
+        Object.assign(filterState, filterDefaults);
+        for (const [id] of filterFields) $("#" + id).value = "";
+        imagePage = 0;
+      }
+
+      // Navigation uses the same representatives and order as the list, before pagination.
+      function shownImages(matching = matchingImages()) {
+        if (!grouping) return matching;
+        const seen = new Set();
+        return matching.filter(image => {
+          const key = groupMembers(image)[0].id;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
 
       function reconcileFilters(formats) {
         if (!records.length) {
-          Object.assign(filterState, filterDefaults);
-          for (const [id] of filterFields) $("#" + id).value = "";
-          imagePage = 0;
+          resetFilters();
+          showAdvancedFilters(false);
           imageSort = "source";
           $("#image-sort").value = imageSort;
           $("#unique-export").checked = false;
@@ -1578,20 +1959,34 @@ software or this license, under any kind of legal claim.***
         const formats = new Set(records.flatMap(r => r.images || []).map(i => i.name.split(".").pop().toLowerCase()));
         reconcileFilters(formats);
         const focusedKey = fileList.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
-        const matching = matchingImages(), shown = [], seenGroups = new Set();
-        for (const image of matching) { const key = grouping ? groupMembers(image)[0]?.id || image.id : image.id; if (!seenGroups.has(key)) { shown.push(image); seenGroups.add(key); } }
+        const matching = matchingImages(), shown = shownImages(matching);
+        if (previewDialog.open && previewSession) syncPreview(shown);
         imagePage = Math.min(imagePage, Math.max(0, Math.ceil(shown.length / 100) - 1));
         const pageIds = new Set(shown.slice(imagePage * 100, (imagePage + 1) * 100).map(i => i.id));
+        // Count occurrences, not displayed groups or rows on the current page.
         const matchingIds = new Set(matching.map(i => i.id));
-        const hiddenSelected = records.flatMap(r => r.images || []).filter(i => i.selected && !matchingIds.has(i.id)).length;
-        $("#filter-summary").textContent = `${matching.length} ${translateCount("matches", matching.length)} · ${hiddenSelected} ${translateCount("hiddenSelected", hiddenSelected)} · ${imagePage + 1}/${Math.max(1, Math.ceil(shown.length / 100))}`;
+        const hiddenSelected = records.reduce((count, record) => count +
+          (record.images || []).filter(i => i.selected && !matchingIds.has(i.id)).length, 0);
+        const hiddenNotice = $("#hidden-selection");
+        hiddenNotice.hidden = hiddenSelected === 0;
+        hiddenNotice.textContent = hiddenSelected ? format(translateCount("hiddenSelected", hiddenSelected), { count: formatNumber(hiddenSelected) }) : "";
+        $("#filter-summary").textContent = format(translateCount("matches", matching.length), { count: formatNumber(matching.length) });
+        const active = Object.values(filterState).filter(value => typeof value === "number" ? value > 0 : value.trim());
+        const advancedCount = active.filter(value => typeof value === "number").length;
+        $("#filter-count").textContent = active.length ? " (" + active.length + ")" : "";
+        $("#advanced-count").textContent = advancedCount ? " (" + advancedCount + ")" : "";
         $("#image-pagination").hidden = shown.length <= 100;
+        $("#page-number").textContent = (imagePage + 1) + " / " + Math.max(1, Math.ceil(shown.length / 100));
         $("#previous-page").disabled = imagePage === 0; $("#next-page").disabled = (imagePage + 1) * 100 >= shown.length;
         $("#filter-document").innerHTML = `<option value="">${escapeHtml(translate("allDocuments"))}</option>` + records.map(r => `<option value="${r.id}">${escapeHtml(r.file.name)}</option>`).join(""); $("#filter-document").value = filterState.documentId;
         $("#filter-format").innerHTML = `<option value="">${escapeHtml(translate("allFormats"))}</option>` + [...formats].sort().map(ext => `<option value="${escapeHtml(ext)}">${escapeHtml(ext.toUpperCase())}</option>`).join(""); $("#filter-format").value = filterState.format;
         $("#group-button").textContent = translate(isGrouping ? "grouping" : grouping ? "ungroup" : "groupIdentical");
         $("#group-button").disabled = isExporting() || hasPendingInspections() || !records.some(r => r.images?.length);
-        for (const id of ["#select-matching", "#clear-matching", "#unique-export"]) $(id).disabled = isExporting() || hasPendingInspections();
+        $("#reset-filters").disabled = !filterFields.some(([id]) => $("#" + id).value);
+        $("#unique-export").disabled = isExporting() || hasPendingInspections();
+        for (const id of ["#select-matching", "#add-matching", "#clear-matching"]) {
+          $(id).disabled = isExporting() || hasPendingInspections() || !matching.length;
+        }
         const imageCount = records.reduce((total, record) => total + (record.images?.length || 0), 0);
         const selectedCount = records.reduce((total, record) => total + selectedImageCount(record), 0);
         const exporting = isExporting();
@@ -1637,7 +2032,7 @@ software or this license, under any kind of legal claim.***
         }
 
         const renderRows = images => images.map(image => { const record = records.find(r => r.id === image.documentId), index = records.indexOf(record), imageIndex = record.images.indexOf(image); return `<li class="image-row">
-                <button type="button" class="image-thumb" data-preview-id="${image.id}" data-focus-key="preview-${image.id}" aria-label="${escapeHtml(translate("previewTitle") + ": " + image.name)}" ${previewEligible(image) ? "" : "disabled"}>${previewEligible(image) ? `<img data-thumb-id="${image.id}" alt="${escapeHtml(image.name)}">` : `<span>${escapeHtml(translate("previewUnavailable"))}</span>`}</button>
+                ${imageThumbnail(image)}
                 <label class="image-label"><input type="checkbox" ${grouping && groupMembers(image).length > 1 ? `data-group-id="${image.id}"` : `data-record-index="${index}" data-image-index="${imageIndex}"`} data-focus-key="image-${record.id}-${imageIndex}" ${(grouping ? groupMembers(image).every(i => i.selected) : image.selected) ? "checked" : ""} ${exporting ? "disabled" : ""}>
                   <span class="image-name">${escapeHtml(image.name)} ${escapeHtml(groupLabel(image))}<span class="image-usage">${escapeHtml(image.documentName)}</span><span class="image-usage">${escapeHtml(imageDimensions(image))} · ${formatBytes(image.bytes)}<br>${escapeHtml(usageText(image))}</span><span class="image-format">${escapeHtml(image.name.includes(".") ? image.name.split(".").pop().toUpperCase() : image.contentType || "—")}</span></span>
                 </label>
@@ -1645,6 +2040,7 @@ software or this license, under any kind of legal claim.***
                 <button class="button remove-button" type="button" data-record-index="${index}" data-download-image="${imageIndex}" data-focus-key="save-${record.id}-${imageIndex}"
                   aria-label="${escapeHtml(format(translate("downloadImageLabel"), { name: image.name }))}" ${exporting || pending ? "disabled" : ""}>${escapeHtml(translate("downloadImage"))}</button>
               </li>`; }).join("");
+        const openSources = new Set([...fileList.querySelectorAll("[data-sources-id][open]")].map(el => el.dataset.sourcesId));
         fileList.innerHTML = records.map((record, index) => {
           const statusClass = record.error ? "error" : record.completed ? "success" : "";
           const status = statusText(record);
@@ -1664,7 +2060,7 @@ software or this license, under any kind of legal claim.***
                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="${record.progress}">
                   <i class="progress-bar" style="width: ${record.progress}%"></i>
                 </div>
-                ${record.images?.length ? `<button class="button remove-button image-toggle" type="button" data-expand-index="${index}" data-focus-key="expand-${record.id}"
+                ${record.images?.length && imageSort === "source" ? `<button class="button remove-button image-toggle" type="button" data-expand-index="${index}" data-focus-key="expand-${record.id}"
                   aria-expanded="${Boolean(record.expanded)}" aria-controls="images-${record.id}">${escapeHtml(translate(record.expanded ? "hideImages" : "showImages"))}</button>` : ""}
               </div>
               <button class="button remove-button" type="button" data-remove-index="${index}"
@@ -1682,6 +2078,9 @@ software or this license, under any kind of legal claim.***
             </div>` : ""}
             </article>`;
         }).join("") + (imageSort !== "source" ? `<ul class="image-list sorted-images">${renderRows(shown.slice(imagePage * 100, (imagePage + 1) * 100))}</ul>` : "");
+        for (const details of fileList.querySelectorAll("[data-sources-id]")) {
+          if (openSources.has(details.dataset.sourcesId)) details.open = true;
+        }
         for (const node of fileList.querySelectorAll("[data-group-id]")) { const pair = occurrence(node.dataset.groupId); const members = pair ? groupMembers(pair.image) : []; node.indeterminate = members.some(i => i.selected) && !members.every(i => i.selected); }
         scheduleThumbnails();
         if (focusedKey) fileList.querySelector(`[data-focus-key="${focusedKey}"]`)?.focus({ preventScroll: true });
@@ -1693,8 +2092,41 @@ software or this license, under any kind of legal claim.***
         if (epoch !== previewEpoch || !records.includes(record)) return null;
         return { url: URL.createObjectURL(value.blob), cost: value.cost };
       }
+      function thumbnailError(code) {
+        return code === "CORRUPT" || code === "MISSING" ? errorText(code) : translate("previewError");
+      }
+
+      function imageThumbnail(image) {
+        const error = thumbnailFailures.get(image);
+        const alt = error ? thumbnailError(error) : image.name;
+        const img = previewEligible(image)
+          ? `<img data-thumb-id="${image.id}" alt="${escapeHtml(alt)}"${error ? ' data-failed="true"' : ""}>` : "";
+        return `<button type="button" class="image-thumb" data-preview-id="${image.id}" data-focus-key="preview-${image.id}"
+                  aria-haspopup="dialog" aria-label="${escapeHtml(translate("previewTitle") + ": " + image.name)}">
+                  ${img}<span>${escapeHtml(translate("previewUnavailable"))}</span>
+                </button>`;
+      }
+
+      function markThumbnailFailed(node, image, code) {
+        if (["PREVIEW", "CORRUPT", "MISSING"].includes(code)) thumbnailFailures.set(image, code);
+        if (node) {
+          node.dataset.failed = "true";
+          node.alt = thumbnailError(code);
+        }
+      }
+
+      fileList.addEventListener("error", event => {
+        const node = event.target;
+        const id = node.dataset?.thumbId;
+        if (!id || !fileList.contains(node) || !node.complete || node.naturalWidth) return;
+        const pair = occurrence(id);
+        if (!pair || thumbnailCache.get(id)?.url !== node.getAttribute("src")) return;
+        thumbnailCache.delete(id);
+        markThumbnailFailed(node, pair.image, "PREVIEW");
+      }, true);
+
       function scheduleThumbnails() {
-        if (previewLoading || isExporting() || hasPendingInspections()) return;
+        if (previewsPaused || previewDialog.open || previewLoading || isExporting() || hasPendingInspections()) return;
         const nodes = [...fileList.querySelectorAll("img[data-thumb-id]")];
         for (const node of nodes) { const cached = thumbnailCache.get(node.dataset.thumbId); if (cached) node.src = cached.url; }
         const next = nodes.find(node => !node.getAttribute("src") && !node.dataset.failed && node.getClientRects().length && node.getBoundingClientRect().top < window.innerHeight + 200 && node.getBoundingClientRect().bottom > -200);
@@ -1703,30 +2135,188 @@ software or this license, under any kind of legal claim.***
         previewLoading = true; const epoch = previewEpoch;
         rasterUrl(pair.record, pair.image, 192, epoch).then(value => {
           if (!value) return;
+          if (epoch !== previewEpoch) { URL.revokeObjectURL(value.url); return; }
           thumbnailCache.set(pair.image.id, value);
           const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`); if (target) target.src = value.url;
-        }).catch(() => { const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`); if (target) { target.dataset.failed = "true"; target.alt = translate("previewError"); } }).finally(() => { previewLoading = false; scheduleThumbnails(); });
+        }).catch(error => {
+          if (epoch !== previewEpoch || error.code === "CANCELLED") return;
+          const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`);
+          markThumbnailFailed(target, pair.image, error.code);
+        }).finally(() => { previewLoading = false; scheduleThumbnails(); });
       }
+
+      function releasePreview() {
+        previewEpoch++;
+        jobs.cancel(null, ["preview"]);
+        previewImage.hidden = true;
+        previewImage.removeAttribute?.("src");
+        previewImage.alt = "";
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        $("#previewMeta").textContent = "";
+        $("#previewCurrentName").textContent = "";
+        $("#previewStatus").textContent = "";
+        previewSaveStatus.textContent = "";
+      }
+
       function disposePreviews() {
-        previewEpoch++; jobs.cancel(null, ["preview"]); thumbnailCache.clear();
-        if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null;
-        $("#previewImage").removeAttribute?.("src");
-        if ($("#previewDialog").open) $("#previewDialog").close();
+        previewSession = null;
+        releasePreview();
+        thumbnailCache.clear();
+        if (previewDialog.open) previewDialog.close();
       }
-      async function openPreview(id, trigger) {
-        const pair = occurrence(id); if (!pair || !previewEligible(pair.image) || isExporting()) return;
-        disposePreviews(); previewReturn = trigger;
-        const epoch = previewEpoch, dialog = $("#previewDialog");
-        $("#previewMeta").textContent = `${pair.image.name} · ${imageDimensions(pair.image)} · ${formatBytes(pair.image.bytes)} · ${usageText(pair.image)}`;
-        $("#previewImage").alt = pair.image.name;
-        $("#previewStatus").textContent = translate("previewLoading"); dialog.showModal();
-        try { const value = await rasterUrl(pair.record, pair.image, 1920, epoch); if (value && dialog.open && epoch === previewEpoch) { previewUrl = value.url; $("#previewImage").src = value.url; $("#previewStatus").textContent = ""; } else if (value) URL.revokeObjectURL(value.url); }
-        catch { if (epoch === previewEpoch) $("#previewStatus").textContent = translate("previewError"); }
+
+      function syncPreview(rows) {
+        const session = previewSession;
+        const image = session.rows[session.index];
+        const index = rows.indexOf(image);
+        if (index < 0) { previewDialog.close(); return; }
+        session.rows = rows;
+        session.index = index;
+        const active = document.activeElement;
+        const copies = grouping ? groupLabel(image) : "";
+        $("#previewPosition").textContent = `${formatNumber(index + 1)} / ${formatNumber(rows.length)}`;
+        $("#previewMeta").textContent = `${image.name} · ${imageDimensions(image)} · ${formatBytes(image.bytes)}\n${image.documentName} · ${usageText(image)}` + (copies ? " · " + copies : "");
+        $("#previewSelectionText").textContent = translate(copies ? "previewSelectCopy" : "previewSelect");
+        previewSelected.checked = image.selected;
+        previewSelected.disabled = isExporting();
+        previewSave.disabled = isExporting() || hasPendingInspections() || Boolean(session.readError);
+        previewPrevious.disabled = index === 0;
+        previewNext.disabled = index + 1 === rows.length;
+        // Native disabled controls lose focus. Keep arrow keys inside the dialog at the ends.
+        if (active === previewPrevious && previewPrevious.disabled) previewNext.focus();
+        if (active === previewNext && previewNext.disabled) previewPrevious.focus();
+        if (active === previewSave && previewSave.disabled) $("#previewStage").focus({ preventScroll: true });
       }
-      $("#closePreview").addEventListener("click", () => $("#previewDialog").close());
-      $("#previewDialog").addEventListener("close", () => { jobs.cancel(null, ["preview"]); previewEpoch++; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null; $("#previewImage").removeAttribute?.("src"); if (previewReturn?.isConnected) previewReturn.focus(); scheduleThumbnails(); });
+
+      async function showPreviewAt(index) {
+        const session = previewSession;
+        const image = session?.rows[index];
+        if (!image) return;
+        const pair = occurrence(image.id);
+        if (!pair) { previewDialog.close(); return; }
+
+        releasePreview();
+        const epoch = previewEpoch;
+        session.index = index;
+        session.readError = image.readError || (image.bytes > ORIGINAL_IMAGE_LIMIT ? "RESOURCE_LIMIT" : null);
+        $("#previewCurrentName").textContent = ` · ${image.name} · ${image.documentName}`;
+        syncPreview(session.rows);
+        $("#previewInfo").scrollTop = 0;
+        $("#previewStage").scrollTop = 0;
+        const navigating = previewDialog.open;
+        if (!navigating) previewDialog.showModal();
+        if (session.readError || !previewEligible(image)) {
+          $("#previewStatus").textContent = session.readError ? errorText(session.readError) : translate("previewError");
+          return;
+        }
+        $("#previewStatus").textContent = translate("previewLoading");
+        try {
+          // Update the position immediately, but skip worker startups for frames
+          // that a burst of navigation has already superseded.
+          if (navigating) {
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            if (!previewDialog.open || epoch !== previewEpoch) return;
+          }
+          const value = await rasterUrl(pair.record, image, 1920, epoch);
+          if (!value) return;
+          if (!previewDialog.open || epoch !== previewEpoch) { URL.revokeObjectURL(value.url); return; }
+          previewUrl = value.url;
+          previewImage.alt = image.name;
+          previewImage.src = value.url;
+          previewImage.hidden = false;
+          $("#previewStatus").textContent = "";
+        } catch (error) {
+          if (!previewDialog.open || epoch !== previewEpoch) return;
+          if (error.code === "CORRUPT" || error.code === "MISSING") {
+            session.readError = error.code;
+            previewSave.disabled = true;
+          }
+          $("#previewStatus").textContent = session.readError ? errorText(session.readError) : translate("previewError");
+        }
+      }
+
+      function openPreview(id) {
+        if (isExporting() || previewDialog.open) return;
+        const rows = shownImages();
+        const index = rows.findIndex(image => image.id === id);
+        if (index < 0) return;
+        previewSession = { rows, index, returnId: id };
+        return showPreviewAt(index);
+      }
+
+      function movePreview(delta) {
+        if (previewDialog.open && previewSession) return showPreviewAt(previewSession.index + delta);
+      }
+
+      previewPrevious.addEventListener("click", () => movePreview(-1));
+      previewNext.addEventListener("click", () => movePreview(1));
+      previewDialog.addEventListener("keydown", event => {
+        if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        return movePreview(event.key === "ArrowLeft" ? -1 : 1);
+      });
+      previewSelected.addEventListener("change", () => {
+        if (!previewDialog.open || !previewSession || isExporting()) return;
+        // A grouped row represents one original here. Never change its hidden copies.
+        previewSession.rows[previewSession.index].selected = previewSelected.checked;
+        render();
+      });
+      previewSave.addEventListener("click", async () => {
+        if (!previewDialog.open || !previewSession || previewSave.disabled) return;
+        const image = previewSession.rows[previewSession.index];
+        const pair = occurrence(image.id);
+        if (!pair) return;
+        const epoch = previewEpoch;
+        const restoreFocus = document.activeElement === previewSave;
+        previewSaveStatus.classList.remove("is-error");
+        previewSaveStatus.textContent = translate("previewSaving");
+        $("#previewInfo").scrollTop = 0;
+        await downloadImage(pair.record, image, (message, failed) => {
+          if (!document.querySelector("dialog:modal")) { showToast(message); return; }
+          if (!previewDialog.open || epoch !== previewEpoch) return;
+          previewSaveStatus.classList.toggle("is-error", Boolean(failed));
+          previewSaveStatus.textContent = message;
+          $("#previewInfo").scrollTop = 0;
+        });
+        if (restoreFocus && previewDialog.open && epoch === previewEpoch && document.activeElement === $("#previewStage")) {
+          previewSave.focus({ preventScroll: true });
+        }
+      });
+      previewImage.addEventListener("error", () => {
+        if (!previewUrl || !previewImage.complete || previewImage.naturalWidth || previewImage.getAttribute("src") !== previewUrl) return;
+        previewImage.hidden = true;
+        previewImage.removeAttribute("src");
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        $("#previewStatus").textContent = translate("previewError");
+      });
+      $("#closePreview").addEventListener("click", () => previewDialog.close());
+      previewDialog.addEventListener("click", event => {
+        if (event.target !== previewDialog) return;
+        const rect = previewDialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) previewDialog.close();
+      });
+      previewDialog.addEventListener("close", () => {
+        // A queued close event can arrive after the user has already reopened the dialog.
+        if (previewDialog.open || !previewSession) return;
+        const { returnId } = previewSession;
+        previewSession = null;
+        releasePreview();
+        if (!document.querySelector("dialog:modal")) {
+          const trigger = fileList.querySelector(`[data-preview-id="${returnId}"]`);
+          if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
+          else chooseButton.focus();
+        }
+        scheduleThumbnails();
+      });
       window.addEventListener("scroll", scheduleThumbnails, { passive: true });
-      window.addEventListener("pagehide", disposePreviews);
+      window.addEventListener("pagehide", () => { previewsPaused = true; disposePreviews(); });
+      window.addEventListener("pageshow", () => {
+        if (previewsPaused) { previewsPaused = false; render(); }
+      });
 
       function applyLanguage() {
         document.documentElement.lang = language;
@@ -1742,6 +2332,7 @@ software or this license, under any kind of legal claim.***
         languageButton.textContent = language === "ja" ? "EN" : "JA";
         languageButton.setAttribute("aria-label", language === "ja" ? "英語に切り替え" : "Switch to Japanese");
         languageButton.title = languageButton.getAttribute("aria-label");
+        $("#filter-text").placeholder = translate("searchExample");
         $("#appConfirmClose").setAttribute("aria-label", translate("close"));
         document.title = "Office Image Extractor";
         $("#footerVersion").textContent = `v${APP_CONFIG.version}`;
@@ -1892,7 +2483,7 @@ software or this license, under any kind of legal claim.***
           pendingInspections.push(record);
           batch.pending += 1;
         }
-        duplicateGroups = []; grouping = false;
+        clearGroups();
         pumpInspectionQueue();
         render();
       }
@@ -1924,14 +2515,47 @@ software or this license, under any kind of legal claim.***
       $("#image-sort").addEventListener("change", event => { imageSort = event.target.value; imagePage = 0; render(); });
       $("#previous-page").addEventListener("click", () => { imagePage = Math.max(0, imagePage - 1); render(); });
       $("#next-page").addEventListener("click", () => { imagePage++; render(); });
-      $("#select-matching").addEventListener("click", () => { if (!isExporting() && !hasPendingInspections()) { matchingImages().forEach(i => i.selected = true); render(); } });
-      $("#clear-matching").addEventListener("click", () => { if (!isExporting() && !hasPendingInspections()) { matchingImages().forEach(i => i.selected = false); render(); } });
+      $("#advanced-toggle").addEventListener("click", () => showAdvancedFilters($("#advanced-filters").hidden));
+      $("#reset-filters").addEventListener("click", event => {
+        resetFilters();
+        render();
+        if (event.detail === 0) $("#filter-text").focus({ preventScroll: true });
+      });
+
+      function selectMatching(mode) {
+        if (isExporting() || hasPendingInspections()) return;
+        const matches = new Set(matchingImages());
+        if (!matches.size) return;
+        if (mode === "only") {
+          for (const record of records) {
+            for (const image of record.images || []) image.selected = matches.has(image);
+          }
+        } else {
+          for (const image of matches) image.selected = mode === "add";
+        }
+        render();
+      }
+
+      $("#select-matching").addEventListener("click", () => selectMatching("only"));
+      $("#add-matching").addEventListener("click", () => selectMatching("add"));
+      $("#clear-matching").addEventListener("click", () => selectMatching("remove"));
       $("#group-button").addEventListener("click", async () => {
         if (isExporting() || hasPendingInspections()) return;
-        if (grouping) { grouping = false; render(); return; }
+        if (grouping) { clearGroups(); render(); return; }
         isGrouping = true; disposePreviews(); render();
-        try { duplicateGroups = await jobs.run("identifyDuplicates", [records.flatMap(r => (r.images || []).map(i => ({ id: i.id, file: r.file, path: i.path })))], { affectedDocumentIds: records.map(r => r.id) }); grouping = true; imagePage = 0; }
-        catch (e) { if (e.code !== "CANCELLED") showToast(translate("previewError")); }
+        try {
+          // WebKit can clone a repeated File once per image. A shared object keeps one
+          // File per document in the worker, even for documents with identical names.
+          const items = records.flatMap(record => {
+            const source = { file: record.file };
+            return (record.images || []).map(image => ({ id: image.id, source, path: image.path }));
+          });
+          const groups = await jobs.run("identifyDuplicates", [items], { affectedDocumentIds: records.map(r => r.id) });
+          indexGroups(groups);
+          grouping = true;
+          imagePage = 0;
+        }
+        catch (e) { if (e.code !== "CANCELLED") showToast(errorText(e.code)); }
         finally { isGrouping = false; render(); }
       });
 
@@ -1959,18 +2583,21 @@ software or this license, under any kind of legal claim.***
         window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
       }
 
-      async function downloadImage(record, image) {
+      async function downloadImage(record, image, report = showToast) {
         if (isExporting() || hasPendingInspections() || !records.includes(record) || !record.images?.includes(image)) return;
         const previousFocus = document.activeElement;
         const focusKey = fileList.contains(previousFocus) ? previousFocus?.dataset.focusKey : null;
+        const epoch = exportEpoch;
         isDownloadingImage = true;
         render();
         try {
-          saveBlob(new Blob([await image.entry.async("uint8array")], { type: "application/octet-stream" }), image.name);
-          showToast(translate("imageDownloaded"));
+          const bytes = await image.entry.async("uint8array");
+          if (epoch !== exportEpoch || !records.includes(record) || !record.images?.includes(image)) return;
+          saveBlob(new Blob([bytes], { type: "application/octet-stream" }), image.name);
+          report(translate("imageDownloaded"));
         } catch (error) {
           console.error(error);
-          if (error.code !== "CANCELLED") showToast(errorText(error.code));
+          if (epoch === exportEpoch && error.code !== "CANCELLED") report(errorText(error.code), true);
         } finally {
           const restoreFocus = focusKey && (document.activeElement === previousFocus ||
             document.activeElement === document.body || !document.activeElement?.isConnected);
@@ -2051,7 +2678,7 @@ software or this license, under any kind of legal claim.***
         const retry = event.target.closest("[data-retry-id]");
         if (retry && !isExporting()) { const record = records.find(r => r.id === Number(retry.dataset.retryId)); if (record) { record.error = false; record.cancelled = false; record.completed = false; record.errorCode = null; record.state = "queued"; pendingInspections.push(record); pumpInspectionQueue(); render(); } return; }
         const preview = event.target.closest("[data-preview-id]");
-        if (preview) { await openPreview(preview.dataset.previewId, preview); return; }
+        if (preview) { await openPreview(preview.dataset.previewId); return; }
         const expand = event.target.closest("[data-expand-index]");
         if (expand) {
           const record = records[Number(expand.dataset.expandIndex)];
@@ -2079,7 +2706,7 @@ software or this license, under any kind of legal claim.***
         const removeIndex = Number(removeButton.dataset.removeIndex);
         if (!Number.isInteger(removeIndex) || !records[removeIndex]) return;
         disposePreviews(); jobs.cancel([records[removeIndex].id]);
-        records.splice(removeIndex, 1); duplicateGroups = []; grouping = false;
+        records.splice(removeIndex, 1); clearGroups();
         selectionSummary = null;
         pumpInspectionQueue();
         render();
@@ -2097,7 +2724,7 @@ software or this license, under any kind of legal claim.***
         });
         if (!confirmed || isExporting()) return;
         disposePreviews(); jobs.cancel();
-        records.length = 0; duplicateGroups = []; grouping = false; imagePage = 0;
+        records.length = 0; clearGroups(); imagePage = 0;
         pendingInspections.length = 0;
         selectionSummary = null;
         render();

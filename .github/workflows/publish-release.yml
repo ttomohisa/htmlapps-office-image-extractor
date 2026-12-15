@@ -131,12 +131,14 @@ jobs:
         run: |
           set -euo pipefail
           BASE="htmlapps-office-image-extractor-v$RELEASE_VERSION"
-          mkdir -p release/bundle
+          mkdir -p release/bundle/assets release/bundle/docs/releases
           cp dist/index.html "release/$BASE.html"
           cp dist/index.self-extract.html "release/$BASE.self-extract.html"
           cp "release/$BASE.html" "release/$BASE.self-extract.html" release/bundle/
           cp dist/dependency-manifest.json dist/self-extract-manifest.json release/bundle/
-          cp README.md README.ja.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md release/bundle/
+          cp README.md README.ja.md CHANGELOG.md APP_SPEC.md VERIFY_OFFLINE.md LICENSE THIRD_PARTY_NOTICES.md release/bundle/
+          cp assets/screenshot.png assets/screenshot-en.png release/bundle/assets/
+          cp "docs/releases/v$RELEASE_VERSION.md" release/bundle/docs/releases/
 
           # Recheck the real built artifact, not just the version in app.config.
           node - "$RELEASE_VERSION" <<'NODE'
@@ -152,7 +154,7 @@ jobs:
           }
           NODE
 
-          (cd release/bundle && zip -q -r "../$BASE.zip" .)
+          (cd release/bundle && zip -q -D -r "../$BASE.zip" .)
           (cd release && sha256sum "$BASE.html" "$BASE.self-extract.html" "$BASE.zip" > SHA256SUMS.txt)
           (cd release && sha256sum -c SHA256SUMS.txt)
 

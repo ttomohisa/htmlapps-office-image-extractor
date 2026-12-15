@@ -225,7 +225,7 @@ test('global buttons are semantic, have explicit all-document scope, retain focu
  assert.match(html,/role="group" data-i18n-aria-label="batchSelection"/);
  const f=await fixture();f.api.addFiles([await office()]);await drained(f);const button=f.get('#select-none-images');button.focus();await button.dispatch('click');f.api.render();f.api.setLanguage('ja');
  assert.equal(f.document.activeElement,button);assert.equal(button.textContent,'全画像の選択を解除');assert.equal(f.get('#select-all-images').textContent,'全画像を選択');assert.equal(selected(f),0);
- f.api.setLanguage('en');assert.equal(button.textContent,'Select none across documents');
+ f.api.setLanguage('en');assert.equal(button.textContent,'Deselect all images');
 });
 test('global controls are inert throughout ZIP and individual-image exports',async()=>{
  const f=await fixture();f.api.addFiles([await office()]);await drained(f);await action(f,'[data-expand-index="0"]');
@@ -257,7 +257,7 @@ test('English results use singular labels for one file, image, match and skipped
   assert.equal(f.get('#imageStatLabel').textContent, 'image');
   assert.equal(f.get('#errorStatLabel').textContent, 'errors');
   assert.match(f.get('#selected-summary').textContent, /^1 \/ 1 image selected$/);
-  assert.match(f.get('#filter-summary').textContent, /^1 matching image ·/);
+  assert.match(f.get('#filter-summary').textContent, /^1 matching image$/);
   assert.match(f.get('#file-list').innerHTML, /Skipped 1 non-image media item\./);
   f.api.addFiles([await office('two.docx', {'word/media/photo.png': bytes})]);
   await settled(f);
@@ -265,7 +265,7 @@ test('English results use singular labels for one file, image, match and skipped
   assert.equal(f.get('#imageStatLabel').textContent, 'images');
   f.get('#filter-text').value = 'photo';
   await f.get('#filter-text').dispatch('input');
-  assert.match(f.get('#filter-summary').textContent, /1 selected image hidden/);
+  assert.match(f.get('#hidden-selection').textContent, /1 selected image hidden/);
   f.api.setLanguage('ja');
   assert.equal(f.get('#imageStatLabel').textContent, '画像');
   assert.match(f.get('#selected-summary').textContent, /2 \/ 2枚/);

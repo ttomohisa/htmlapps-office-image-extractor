@@ -1,17 +1,36 @@
 # Offline verification
 
-Use synthetic documents and test each HTML directly. A hosted preview or a Node test alone cannot verify offline use.
+Use synthetic documents with known contents. Check both HTML files directly. A hosted preview or a Node test alone cannot verify offline use.
 
-1. On Windows, run `./scripts/check-repository.ps1` while the pinned dependencies are available. Use the generated `dist/index.html` and `dist/index.self-extract.html`. The smaller variant requires gzip support through `DecompressionStream`.
-2. Disconnect or block browser networking. Open each HTML through `file://` in a fresh tab. Monitor the browser network panel during startup, file selection, preview, grouping, and save. No runtime HTTP(S) requests should occur. Do not follow the repository link during this test.
-3. In Japanese and English, check the single app heading, original-format subtitle, and absence of a header version. On desktop above 520px, check the local-processing badge, drag-and-drop guidance, and footer version, MIT license, and repository link. At 520px and below, the subtitle, badge, drag instructions, and footer should be hidden. Verify the picker still works at 320px. Drag-and-drop guidance should also stay hidden on touch devices without hover.
-4. Open **?** and scroll to **アプリ情報 / About this app** at the end. Compare the version, UTC build time, and dependency count to `dist/dependency-manifest.json`. Expand the MIT and third-party notices by keyboard. Check that Close remains reachable on short screens, the page behind Help does not scroll, and Escape and a backdrop click close Help.
-5. Try an unsupported file on its own. Confirm a message appears even though the results toolbar is hidden. Then import synthetic `.xlsx`, `.pptx`, and `.docx` files with known embedded originals through the picker. Also test desktop drag and drop. Check counts, available usage locations, and skipped audio/video.
-6. Inspect a thumbnail, enlarge it, and save one unchecked image. Verify its bytes and confirm the ZIP selection is unchanged. Test a supported SVG and an SVG rejected for preview. Neither preview should contact an external host.
-7. Filter to one image without changing selection. Check the hidden-selection count, then clear all image selections and select matching images. Download the ZIP and compare its files with the expected originals. Group identical images, then test the separate unique-copy export and check `_office-image-provenance.json`.
-8. Remove a document that is the active filter. Verify the remaining documents are visible. Confirm **Clear all** and import again. Check that stale filters and the unique-copy option are gone. Repeat by removing the last file instead. Canceling the confirmation must preserve the session.
-9. Interrupt a large operation and verify completed results remain available. Retry an interrupted document. Confirm that changing language does not lose files or selections.
+## Prepare the files
+
+- **Release ZIP:** Unzip it first. Open `htmlapps-office-image-extractor-vX.Y.Z.html` and `htmlapps-office-image-extractor-vX.Y.Z.self-extract.html` separately, replacing `vX.Y.Z` with the release tag. The included build manifests use the original build names `index.html` and `index.self-extract.html`. Their SHA-256 values apply to the corresponding versioned HTML files. To verify the published downloads, put both HTML assets, the ZIP and `SHA256SUMS.txt` together and run `sha256sum -c SHA256SUMS.txt` where available.
+- **Source build:** On Windows, run `./scripts/check-repository.ps1` with the pinned packages available. Use `dist/index.html` and `dist/index.self-extract.html`. The manifests are in `dist/`.
+- **Browser:** The smaller HTML needs gzip support through `DecompressionStream`. Open each file through `file://` in a fresh tab with networking blocked. Record the browser, version and OS. Check for runtime HTTP(S) requests during startup, import, preview, grouping and download. There should be none. Do not follow the repository link during this check.
+
+**Local-file compatibility:** Linux WebKit 26 can open the HTML but fail to read a local document from a Worker (`NotReadableError`). This was observed with `file://`, not the hosted app. Test a regular HTML download in Chrome or Firefox if this occurs. This result does not establish Safari behavior on macOS or iOS.
+
+## Open, import and inspect
+
+1. In Japanese and English, check the single heading and absence of a header version. On desktop, check the subtitle, local-processing badge, drop instructions and footer with version, MIT license and repository link. At 520px and below, check that these are hidden and the file picker works at 320px. Touch devices without hover should not show drop instructions.
+2. Open **?** and scroll to **アプリ情報 / About this app** at the end. Compare the version, UTC build time and dependency count to `dependency-manifest.json`. Expand both license sections by keyboard. Check that Close is reachable on short screens, scrolling does not move the page behind Help, and Escape and a backdrop click dismiss Help.
+3. Try an unsupported file on its own. Confirm that a message appears even when the results toolbar is hidden. Import synthetic `.xlsx`, `.pptx` and `.docx` files with known media through the picker and by desktop drag and drop. Verify image and skipped-media counts and the initial selection of all images.
+4. Prepare a presentation with an image on the second slide, a Word header image and an Excel sheet with a distinctive name. Search for `スライド 2` / `Slide 2`, `ヘッダー` / `Header` and the sheet name. Check the same files in both UI languages. Confirm that switching language keeps the search and selection.
+
+## Check exactly what goes into a ZIP
+
+1. Start with three different images selected and filter to one. Verify a total of three selected with two hidden, even after collapsing **Filter & sort**. Download a ZIP and verify all three originals. Filtering alone must not change selection.
+2. Use **Select matches only**. Expect one selected, none hidden and only that original in the ZIP. Filter to a second image and use **Add matches**, then **Deselect matches**. Expect two selected, then just the first. Try a query with no results: all three match actions must be unavailable without changing the selection.
+3. Open **More filters** and set minimum width, height and a size range in bytes. Confirm that closing it does not discard the limits. **Clear filters** should clear the limits and text, not the sort order or selection. Test more than 100 matching rows across pages and collapsed documents. Check that other pages do not inflate the filtered-out count.
+4. Group byte-identical images in different documents. Check that selecting only matches does not include a nonmatching copy. Check the group’s individual sources. The default ZIP must preserve selected copies in separate document folders. Enable the separate unique-copy option and verify the original bytes and `_office-image-provenance.json` against the selected sources.
+
+## Review, save and recover
+
+1. Open a thumbnail. Use **Previous**, **Next** and the arrow keys to browse sorted matches across pages and documents. Verify boundaries, filenames and displayed images. Move quickly between large images to check for stale previews. Try a supported SVG and an SVG rejected for preview. The latter must not fetch resources or block navigation.
+2. Toggle **Include in ZIP**. Check that **Include this copy in ZIP** changes only the displayed member of an identical group. Use **Save original** on an unchecked image and compare its bytes with the embedded original. The download must not change selection. Close with Escape, the close button and a backdrop click; verify the list, selection and keyboard focus.
+3. Remove a document that is the active filter. Check that its filter disappears without clearing other valid criteria. Cancel **Clear all** and verify that the session remains intact. Confirm it, then import again. Check that stale filters, sort order, grouping and unique-copy export are reset. Repeat by removing the last document.
+4. Interrupt a large operation, check completed results and retry an interrupted document. For a partial export, check that the app asks before downloading and lists the omissions in the manifest.
 
 ## Automated checks
 
-The repository check runs the Node regression tests. The PR build workflow also uses `tests/browser-qa.cjs` with Chromium against the Windows-built files. Review its screenshots and `result.json` separately from manual results; a successful startup check on one variant does not prove the full workflow on both.
+The repository check runs Node regression tests. PR builds also run `tests/browser-qa.cjs` with Chromium against Windows-built artifacts. Review the screenshots and `result.json` separately from manual results. A startup check alone does not prove that the browser can read local documents from a Worker.
