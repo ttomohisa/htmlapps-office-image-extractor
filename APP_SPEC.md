@@ -10,11 +10,12 @@
 ## 2. Core user flow
 
 1. Open the app locally or through GitHub Pages.
-2. Select or drop one or more supported Office Open XML files.
+2. Choose one or more supported Office Open XML files. Desktop users can also drag and drop files.
 3. Wait for local inspection to complete.
 4. Review per-file image counts and skipped non-image media; select all/none across all documents beside the selected-image total, or expand a document to inspect filenames/formats and select images.
-5. Download selected images in one ZIP archive, or save individual originals.
-6. Clear the session through the in-app confirmation dialog.
+5. Filter by location or other criteria. Explicitly replace, add to or narrow the ZIP selection. Review enlarged images in the same order as the results and choose individual copies.
+6. Download selected images in one ZIP archive, or save individual originals.
+7. Clear the session through the in-app confirmation dialog. Never delete the source documents.
 
 ## 3. Functional requirements
 
@@ -31,7 +32,7 @@
 - Heavy ZIP/XML/hash/export jobs run sequentially in disposable Workers. Cancel actually terminates running work; completed results and selections remain, and interrupted documents can be retried. JSZip still requires memory, so limits are safety ceilings, not device-capacity guarantees.
 - Keep Japanese and English UI switchable without reload.
 - Use reusable in-app confirmation for destructive clearing.
-- Expose build version, generation time, and embedded dependency count.
+- Keep the version, MIT license, UTC build time, dependency count, and license texts available at the end of Help.
 
 ## 4. Data and privacy
 
@@ -50,7 +51,7 @@ All processing happens in the browser. The app has no upload, account, analytics
 - Mobile-first from 320px upward.
 - Visible keyboard focus. After confirmed clearing, focus returns to the visible, enabled Choose files control unless a newer modal owns focus.
 - Open modal dialogs lock background page scrolling. The confirmation header stays visible while its body and actions scroll on short screens.
-- Narrow headers wrap the title/version without shrinking language or Help controls.
+- Keep the product name, language switch, and Help accessible at narrow widths without adding a version badge.
 - `prefers-reduced-motion` respected.
 - Help dialog documents the real workflow and limitations.
 - Confirmation dialog is centered on desktop and becomes a safe-area-aware bottom sheet on smartphones.
@@ -65,37 +66,43 @@ All processing happens in the browser. The app has no upload, account, analytics
 - No build placeholders remain in generated HTML.
 - No external runtime scripts, stylesheets, frames, or module imports remain.
 - Both generated HTML files open directly without a server.
-- JSZip 3.10.1 is pinned and embedded at build time.
+- JSZip 3.10.1 and sax 1.6.1 are pinned and embedded at build time.
 - The clear action requires explicit confirmation and cancel / Esc / close / backdrop tap leave the session intact.
-- Japanese and English UI fit at 360px width.
+- Japanese and English UI fit at 320px width.
 - Global all/none updates every imported document and the selected total, preserves document expansion and keyboard focus, and leaves later imports initially selected. Per-document selection and individual original-image Save continue to work.
+- Filter operations preserve selection until a selection action is used. Verify matching-only, additive and subtractive actions against filtered-out selections, collapsed documents, multiple pages, groups and zero matches. Check that the ZIP contains the expected original bytes.
+- Confirm that a usage search works in either language and gives the same matches after switching languages. Enlarged previews must navigate the same filtered rows, preserve focus on close and keep individual saves independent from ZIP selection.
 - Same-metadata documents with different bytes are both retained and export their original images under unique document folders; byte-identical copies with the same metadata are skipped.
 - Regression coverage includes bounded multi-chunk comparison, overlapping imports, read failures, and removal/clear during pending work. Real-browser checks separately cover picker/drop, keyboard controls, downloads, and direct-file boot; test-only DOM/XML adapters are not evidence of browser verification.
 
-## Header consistency (v1.0.1)
+## Header, file picker, and Help
 
-- Display the canonical three-part app version as `vX.Y.Z`.
-- Show `完全ローカル処理` in Japanese and `Fully local processing` in English; preserve the more detailed privacy explanations.
-- The language button shows the target language: `EN` in Japanese UI and `JA` in English UI. Its accessible name and title describe that target in the current UI language.
-- Keep Help accessible names and titles localized, without resetting work when switching languages.
+- Use **Office Image Extractor** as the single main heading. Describe the feature below the name: “埋め込み画像を元の形式で抽出” / “Extract images in their original format”. Do not repeat the heading in a hero or put the version in the header.
+- Introduce the three supported Office applications and individual or ZIP saving in one short sentence. Keep the local-processing badge separate: “完全ローカル処理” / “Fully local processing”.
+- The language button shows the target language: EN in Japanese, JA in English. Localize accessible names and titles for language and Help. Switching languages must preserve the current files and selection.
+- At 520px and below, hide the subtitle, local-processing badge, and informational footer. Hide drag-and-drop instructions on narrow screens and touch devices with no hover. Keep the file picker, results, and save actions available. Retain the privacy explanation inside Help at every width.
+- On desktop, show the app version, MIT license, and repository link in the footer. Derive the version from `app.config.json`.
+- End Help with “アプリ情報” / “About this app”, including the app version, MIT license, UTC build time, dependency count, and expandable license texts. Keep Help’s title and Close control visible while its content scrolls. Opening a nested disclosure by keyboard must not dismiss the dialog.
+- Hide the empty results heading and counters until documents are added. Report unsupported files even when no document was accepted and the results toolbar remains hidden. Removing a filtered document or the last image of a format must clear the unavailable filter without clearing unrelated valid filters. Clearing the session or removing the last file resets filters, sorting, pagination, grouping, and the unique-copy ZIP option.
 
-## Mobile footer and Help build information
+## Image discovery and recovery
 
-- Hide only the informational page footer at the existing 520px smartphone breakpoint. Preserve functional bottom controls.
-- Keep the existing build information as the final item of Help’s independently scrollable body, with its unique IDs and localization unchanged. Build information remains available at every width. Native disclosure keyboard clicks inside Help must not dismiss it as backdrop clicks.
-- Use “Fully local processing” for the exact 完全ローカル処理 label; preserve detailed privacy explanations.
-- Focused PR Chromium checks cover the official generated variants in JA/EN at desktop, breakpoint, narrow and short sizes, final Help reachability, badge overflow, dismissal, errors and runtime network. Keep four screenshots plus failure evidence. These layout checks are not a new full main-flow audit.
-- Help keeps its header nonshrinking and allocates the remaining dialog height to a zero-minimum scroll body, so keyboard expansion of the final build disclosure cannot scroll Close out of view. Other dialog geometry remains unchanged.
-
-## v1.1.0 discovery and recovery
-
-- Lazy raster thumbnails and enlargement show original dimensions and bytes. Previews never replace exported originals. Unsupported/SVG/vector or unsafe-size previews use a placeholder with original save preserved.
+- Lazy raster thumbnails and enlargement show known dimensions and file sizes. Unsupported formats, rejected SVGs, and oversized previews use a placeholder. Preview restrictions do not change a readable original or prevent it from being saved within export limits.
 - Presentation IDs determine slide order; workbook relationships determine named sheets; Word shows section/story affiliation, never inferred page numbers. Multiple uses and unknown references are retained.
 - Warn that original images can include cropped-out content and do not reproduce Office rendering.
-- Document/format/name/usage/dimension/byte filters and stable sorting do not mutate selection. Matching-image selection is distinct from global all/none. Hidden selected count is visible; ZIP includes all selected images. Page image results at 100 rows.
+- Filter by document, format, name, usage, dimensions and byte count. Keep minimum width and height (pixels) and minimum and maximum size (bytes) under More filters. Clearing filters preserves selection and sort order. Show at most 100 rows per page.
+- Search document and image names, internal paths, sheet names and both English and Japanese usage labels, regardless of UI language. Examples: `Slide 2`, `スライド 2`, `Header`, `ヘッダー`. Match a bare slide number by presentation order, not the internal part number or a numeric prefix. Keep Excel worksheet names literal and display hidden status in the selected language, retaining the v1 provenance JSON format. A usage match identifies the embedded media entry, not a newly rendered slide or a separate file for each reference.
+- Filtering, sorting, paging and grouping do not change ZIP selection. Next to the ZIP action, report selected images excluded by filters, even when the filter panel is closed. Do not count rows merely on another page, in a collapsed document or in an identical-image group as filtered out.
+- Select matches only replaces the entire selection. Add matches selects additional matches and Deselect matches clears only matches. Apply these to every matching occurrence across pages and documents, including matching group members. At zero matches, disable all three and keep the previous selection.
+- In the enlarged view, Previous/Next and the left/right arrow keys follow the filtered, sorted rows across pages and documents without wrapping. Grouped results represent one matching copy per row. Include in ZIP affects only the current copy, not its entire group. Save original downloads that copy without changing the ZIP selection. Show a placeholder for unavailable previews, keep readable originals downloadable and allow continued navigation.
 - Optional grouping requires fingerprint plus exact byte comparison, preserves occurrence selections/provenance and supports mixed groups. A separate explicit unique-copy export includes a JSON provenance manifest.
-- Limits: warn at 256 MiB/document; hard 1 GiB/document, 2 GiB/session, 100,000 entries/document, 2 GiB declared/observed inflated data/document, 512 MiB/image and 1 GiB selected images/output ZIP. A GiB is 1,073,741,824 bytes.
+- Warn above 256 MiB/document. Limit input to 1 GiB/document and 2 GiB/session, expanded data to 2 GiB/document, and each image to 512 MiB. Limit selected originals and the output ZIP to 1 GiB each. A GiB is 1,073,741,824 bytes.
+- Accept ordinary single-disk ZIP packages with STORE or DEFLATE compression. Do not imply that the configured 100,000-entry resource limit permits ZIP64: the reader rejects the 65,535-entry sentinel and ZIP64 metadata.
 - Metadata bounds: 32 MiB/part, 128 MiB total, 256 nesting levels, 1,000,000 elements/part, bounded tokens and 200,000 usage records. Mapping limitations must not destroy otherwise safe originals.
 - Preview limits: 32 megapixels, 16 MiB encoded original, one decode at a time and 32 MiB thumbnail cache; object URLs and bitmaps are released.
 - Reject ambiguous ZIP paths/header conflicts, encrypted/unsupported archives and invalid image CRCs with actionable errors. Partial ZIP requires explicit confirmation, lists failed items and records omissions in its manifest.
-- JA/EN title metrics stay consistent, third-party notices live inside Help, and the drop area uses a document-to-image icon without changing the supplied app artwork.
+- JA/EN title metrics stay consistent. Preserve the supplied app artwork.
+
+## Release and distribution
+
+A push to `main` changing `app.config.json` triggers release validation. For a new stable version with matching notes in `docs/releases/`, successful Windows build and Chromium browser checks gate the annotated tag on the verified commit and publication of both HTML files, the ZIP and `SHA256SUMS.txt`. PR builds never publish. Preserve existing tags and releases. Package the two HTML variants unchanged, along with build manifests, both READMEs and their screenshots, offline verification instructions, app specification, changelog, version notes and licenses.

@@ -6,6 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const buildSelector = 'details.build-info-details';
+const {version} = require('../app.config.json');
 
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
@@ -27,7 +28,27 @@ async function main() {
             await page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').innerText(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
-            assert.ok(await page.locator('.local-badge').evaluate(el => {
+            const mobile = width <= 520;
+            assert.equal(await page.locator('.local-badge').isVisible(), !mobile, label);
+            assert.equal(await page.locator('.brand-meta').isVisible(), !mobile, label);
+            assert.equal(await page.locator('#dropTitle').isVisible(), !mobile, label);
+            assert.equal(await page.locator('header .version-badge, #heroTitle').count(), 0, label);
+            assert.equal(await page.locator('h1.brand-name').innerText(), 'Office Image Extractor', label);
+            assert.equal(await page.locator('#footerVersion').textContent(), 'v' + version, label);
+            assert.ok(await page.evaluate(() => {
+              const title = document.querySelector('h1.brand-name');
+              const controls = document.querySelector('.header-actions').getBoundingClientRect();
+              const header = document.querySelector('.app-header').getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(title);
+              return title.scrollWidth <= title.clientWidth + 1 && controls.right <= innerWidth
+                && [...range.getClientRects()].every(r => r.left >= 0 && r.right <= controls.left + 1 && r.top >= header.top && r.bottom <= header.bottom);
+            }), label + ': title is not clipped');
+            if (height >= 568) {
+              const picker = await page.locator('#choose-button').boundingBox();
+              assert.ok(picker && picker.height >= 44 && picker.y + picker.height <= height, label + ': usable picker above fold');
+            }
+            if (!mobile) assert.ok(await page.locator('.local-badge').evaluate(el => {
               const box = el.getBoundingClientRect();
               const range = document.createRange();
               range.selectNodeContents(el.querySelector('[data-i18n="localBadge"]'));
@@ -47,15 +68,20 @@ async function main() {
             for (const id of ['buildVersion', 'buildDate', 'buildDeps']) assert.equal(await page.locator('#' + id).count(), 1, label);
 
             {
-              const summary = page.locator(buildSelector).locator('summary');
+              const summary = page.locator(buildSelector).locator(':scope > summary');
+              assert.equal((await summary.innerText()).trim(), language === 'ja' ? 'アプリ情報' : 'About this app', label);
+              if (mobile) assert.doesNotMatch(await body.innerText(), /ドラッグ|ドロップ|drag|drop/i, label);
               await summary.focus();
               await page.keyboard.press('Enter');
               assert.equal(await page.locator(buildSelector).getAttribute('open'), '', label);
-              assert.notEqual(await page.locator('#buildVersion').innerText(), '—', label);
+              assert.equal(await page.locator('#buildVersion').innerText(), version, label);
+              assert.match(await page.locator('#buildDate').innerText(), /^\d{4}-\d\d-\d\d \d\d:\d\d UTC$/, label);
+              assert.ok(await page.locator('#helpDialog .about-list').innerText().then(t => t.includes('MIT License')), label);
+              assert.equal(await page.locator('#buildDeps').innerText(), String(require('../dependencies.json').dependencies.length), label);
               assert.ok(!['', '-', '—'].includes(await page.locator('#buildDate').innerText()), label + ': build date populated');
             }
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator('#buildDeps');
+            const finalItem = page.locator('#helpDialog .license-notices > summary');
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
             assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
@@ -63,6 +89,14 @@ async function main() {
             assert.ok(headerBox && headerBox.y >= 0 && headerBox.y + headerBox.height <= height, label + ': header visible');
             if (file === 'dist/index.html' && [1360, 320].includes(width)) {
               await page.screenshot({ path: path.join(results, `help-${language}-${width}.png`) });
+            }
+            for (const [selector, match] of [['.license-details', /MIT License/], ['.license-notices', /JSZip[\s\S]+sax/i]]) {
+              const details = page.locator('#helpDialog ' + selector);
+              const toggle = details.locator(':scope > summary');
+              await toggle.click();
+              assert.match(await details.innerText(), match, label);
+              assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': license width');
+              await toggle.click();
             }
             const beforeScroll = await page.evaluate(() => scrollY);
             await page.mouse.move(2, Math.floor(height / 2));

@@ -88,7 +88,18 @@ function createEngine(JSZip,sax,progress=()=>{}){
    }
   }
   if(ctx.entries.has('ppt/presentation.xml')){const rel=await relationships('ppt/presentation.xml'),slides=[];await xml('ppt/presentation.xml',t=>{if(t.local==='sldId'&&/\/presentationml\//.test(t.uri)){const id=relationIds(t)[0];if(id)slides.push(id);}});for(let i=0;i<slides.length;i++){const e=rel.get(slides[i]);if(e?.path)await walk(e.path,{kind:'slide',label:'',order:i+1});}}
-  if(ctx.entries.has('xl/workbook.xml')){const rel=await relationships('xl/workbook.xml'),sheets=[];await xml('xl/workbook.xml',t=>{if(t.local==='sheet'&&/\/spreadsheetml\//.test(t.uri))sheets.push({id:relationIds(t)[0],label:attr(t,'name')+(attr(t,'state')&&attr(t,'state')!=='visible'?' (hidden)':'')});});for(let i=0;i<sheets.length;i++){const e=rel.get(sheets[i].id);if(e?.path)await walk(e.path,{kind:'sheet',label:sheets[i].label,order:i+1});}}
+  if(ctx.entries.has('xl/workbook.xml')){
+   const rel=await relationships('xl/workbook.xml'),sheets=[];
+   await xml('xl/workbook.xml',t=>{
+    if(t.local!=='sheet'||!/\/spreadsheetml\//.test(t.uri))return;
+    const state=attr(t,'state');
+    sheets.push({id:relationIds(t)[0],label:attr(t,'name'),hidden:state==='hidden'||state==='veryHidden'});
+   });
+   for(let i=0;i<sheets.length;i++){
+    const {id,label,hidden}=sheets[i],e=rel.get(id);
+    if(e?.path)await walk(e.path,{kind:'sheet',label,order:i+1,...(hidden?{hidden:true}:{})});
+   }
+  }
   if(ctx.entries.has('word/document.xml'))await walk('word/document.xml',{kind:'body',label:'',order:1});
  }
  // SVG is previewed only as an <img>, never inserted into the DOM as markup.
@@ -142,7 +153,13 @@ function createEngine(JSZip,sax,progress=()=>{}){
    if(current!==item.documentId){ctx=null;ctx=await open(item.file);current=item.documentId;}
    const bytes=await read(ctx,item.path);selectedTotal+=bytes.length;if(selectedTotal>limits.output)fail("OUTPUT_LIMIT");progress({stage:"images",percent:Math.round((count+failed.length)/Math.max(1,items.length)*80)});let duplicate=null;
    if(options.unique){let crc=0xffffffff;for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);const key=bytes.length+':'+(crc>>>0),bucket=fingerprints.get(key)||[];duplicate=bucket.find(x=>x.bytes.length===bytes.length&&x.bytes.every((b,i)=>b===bytes[i]));if(!duplicate){duplicate={bytes,output:null};bucket.push(duplicate);fingerprints.set(key,bucket);}}
-   const source={document:item.documentName,path:item.path,id:item.id,usages:item.usages||[]};
+   // The UI localizes visibility separately. Keep the v1 provenance format language-independent.
+   const usages=(item.usages||[]).map(usage=>{
+    if(usage.kind!=='sheet'||!usage.hidden)return usage;
+    const {hidden,...sheet}=usage;
+    return {...sheet,label:sheet.label+' (hidden)'};
+   });
+   const source={document:item.documentName,path:item.path,id:item.id,usages};
    if(duplicate?.output){duplicate.output.sources.push(source);count++;continue;}
    total+=bytes.length;if(total>limits.output)fail('OUTPUT_LIMIT');
    if(!folders.has(item.documentId)){const base=clean(item.documentName.replace(/\.[^.]+$/,''));let name=base,n=2;while(usedFolders.has(name.toLowerCase()))name=base+' ('+n+++')';usedFolders.add(name.toLowerCase());folders.set(item.documentId,name);}
@@ -156,8 +173,20 @@ function createEngine(JSZip,sax,progress=()=>{}){
  }
  async function identifyDuplicates(candidates){
   const buckets=new Map(),groups=[];
-  for(const item of candidates){const bytes=await readImage(item.file,item.path);let crc=0xffffffff;for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);const key=bytes.length+':'+(crc>>>0),bucket=buckets.get(key)||[];let found=null;
-   for(const candidate of bucket){const other=await readImage(candidate.item.file,candidate.item.path);if(other.length===bytes.length&&other.every((v,i)=>v===bytes[i])){found=candidate.group;break;}}
+  // The list is document-ordered. Reuse just one verified archive within this job,
+  // never across jobs or by filename, and still check each candidate's original bytes.
+  let currentFile=null,currentArchive=null;
+  async function readCandidate(item){
+   const file=item.source?.file??item.file;
+   if(file!==currentFile){
+    currentArchive=null;
+    currentFile=file;
+    currentArchive=await open(file);
+   }
+   return read(currentArchive,item.path);
+  }
+  for(const item of candidates){const bytes=await readCandidate(item);let crc=0xffffffff;for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);const key=bytes.length+':'+(crc>>>0),bucket=buckets.get(key)||[];let found=null;
+   for(const candidate of bucket){const other=await readCandidate(candidate.item);if(other.length===bytes.length&&other.every((v,i)=>v===bytes[i])){found=candidate.group;break;}}
    if(found)found.push(item.id);else{const group=[item.id];groups.push(group);bucket.push({item,group});buckets.set(key,bucket);}
   }return groups;
  }

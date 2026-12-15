@@ -3,7 +3,18 @@ const assert=require('node:assert/strict');
 const {fixture,office,settled,html}=require('./app-harness.cjs');
 test('open modal dialogs lock root and page scrolling',()=>assert.match(html,/html:has\(dialog:modal\),\s*body:has\(dialog:modal\)\s*\{\s*overflow:\s*hidden/));
 test('confirmation keeps its header fixed and scrolls its constrained body',()=>{assert.match(html,/#appConfirmDialog\[open\]\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/);assert.match(html,/#appConfirmDialog\s+\.app-confirm-header\s*\{[^}]*flex:\s*0 0 auto/);assert.match(html,/#appConfirmDialog\s+\.app-confirm-body\s*\{[^}]*min-height:\s*0[^}]*overflow:\s*auto/);});
-test('narrow title wraps its version without shrinking actions',()=>{assert.match(html,/@media\s*\(max-width:\s*420px\)[\s\S]*?\.brand-name\s*\{[^}]*flex-wrap:\s*wrap[^}]*white-space:\s*normal[^}]*overflow:\s*visible/);assert.match(html,/\.header-actions\s*\{\s*flex-shrink:\s*0/);});
+test('title can wrap without clipping or shrinking header actions', () => {
+  assert.match(html, /\.brand-name\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  assert.doesNotMatch(html, /\.brand-name\s*\{[^}]*(?:text-overflow:\s*ellipsis|white-space:\s*nowrap|overflow:\s*hidden)/);
+  assert.match(html, /\.header-actions\s*\{[^}]*flex-shrink:\s*0/);
+});
+test('native picker button is the only interactive control in the drop target', () => {
+  const zone = html.match(/<section id="drop-zone"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(zone, /role="button"|tabindex="0"/);
+  assert.equal(zone.match(/<button\b/g)?.length, 1);
+  assert.match(zone, /<button id="choose-button"/);
+  assert.match(html, /<input id="file-picker" type="file" multiple/);
+});
 async function begin(){const f=await fixture();f.api.addFiles([await office()]);await settled(f);f.get('#clear-button').focus();const clearing=f.get('#clear-button').dispatch('click');return {f,clearing};}
 test('affirmative Clear focuses the enabled Choose files control after rendering',async()=>{const {f,clearing}=await begin();await f.get('#appConfirmOk').dispatch('click');await clearing;assert.equal(f.api.records.length,0);assert.equal(f.get('#clear-button').disabled,true);assert.equal(f.document.activeElement,f.get('#choose-button'));assert.notEqual(f.document.activeElement.focusOptions?.preventScroll,true);});
 for(const action of ['#appConfirmCancel','#appConfirmClose'])test(`${action} preserves files and original Clear focus`,async()=>{const {f,clearing}=await begin();await f.get(action).dispatch('click');await clearing;assert.equal(f.api.records.length,1);assert.equal(f.document.activeElement,f.get('#clear-button'));});
@@ -22,12 +33,18 @@ function mobileHelpMedia(width) {
 test('informational footer hides at 520px without hiding functional controls', () => {
   assert.match(mobileHelpMedia(520), /(?:^|[}])\s*footer\s*\{[^}]*display:\s*none/);
 });
-test('existing build information is unique and the final Help body item, not page chrome', () => {
+test('About is the final Help item and contains license texts, not a separate sibling disclosure', () => {
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
   const help = html.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  assert.match(help, /<details class="build-info-details">\s*<summary data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
+  const about = help.slice(help.indexOf('<details class="build-info-details">'));
+  assert.match(about, /^<details class="build-info-details">\s*<summary>[\s\S]*?data-i18n="buildInfo"[\s\S]*?<\/details>\s*<\/div>\s*$/);
+  assert.match(about, /class="about-icon"[^>]*>.*<circle cx="12" cy="12" r="9"\/><path d="M12 11v5"\/><circle cx="12" cy="8" r="\.8" fill="currentColor" stroke="none"\/>/);
+  assert.match(about, /<dd>MIT License<\/dd>/);
+  const appLicense = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'LICENSE'), 'utf8');
+  assert.equal(about.match(/id="appLicenseText">([\s\S]*?)<\/pre>/)[1].replaceAll('\r','').trim(), appLicense.replaceAll('\r','').trim());
+  assert.match(about, /class="license-notices"[\s\S]*?JSZip v3\.10\.1[\s\S]*?sax[\s\S]*?Blue Oak/i);
   for (const id of ['buildVersion', 'buildDate', 'buildDeps']) assert.equal(html.split(`id="${id}"`).length, 2, id);
 });
 
@@ -43,4 +60,23 @@ test('Help retains its header while only its allocated body scrolls to build det
   assert.match(html, /#helpDialog\[open\]\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/);
   assert.match(html, /#helpDialog \.dialog-header\s*\{[^}]*flex:\s*0 0 auto/);
   assert.match(html, /#helpDialog \.dialog-body\s*\{[^}]*min-height:\s*0[^}]*flex:\s*1 1 auto[^}]*max-height:\s*none[^}]*overflow:\s*auto/);
+});
+
+test('standalone Help includes bundled software notices and matches both notice files', () => {
+  const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8').replaceAll('\r', '').trim();
+  const notices = read('THIRD_PARTY_NOTICES.md');
+  assert.equal(read('THIRD-PARTY-NOTICES.txt'), notices);
+  const section = html.match(/<details class="license-notices">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(section);
+  const names = [...section.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
+  for (const name of ['JSZip', 'pako', 'zlib', 'immediate', 'lie', 'setimmediate', 'sax']) {
+    assert.ok(names.some(title => title.toLowerCase().split(' ')[0] === name.toLowerCase()), name);
+  }
+  const embedded = [...section.matchAll(/<pre>([\s\S]*?)<\/pre>/g)];
+  assert.equal(embedded.length, names.length);
+  for (const [i, match] of embedded.entries()) {
+    const text = match[1].replaceAll('\r', '').trim().replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+      .replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+    assert.ok(text.length > 100 && notices.includes(text), names[i]);
+  }
 });

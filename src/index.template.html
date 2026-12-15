@@ -35,11 +35,15 @@
       min-height: 100%;
       background: var(--bg);
       scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 12px);
     }
 
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP",
@@ -52,8 +56,7 @@
     button { font: inherit; color: inherit; }
 
     button:focus-visible,
-    summary:focus-visible,
-    .drop-zone:focus-visible {
+    summary:focus-visible {
       outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent);
       outline-offset: 2px;
     }
@@ -98,40 +101,18 @@
     .brand-name {
       margin: 0;
       font-size: 17px;
-      line-height: 1.2;
+      font-weight: 500;
+      line-height: 1.3;
       letter-spacing: .01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
-    .version-badge {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      font-size: 11px;
-      font-weight: 650;
-      vertical-align: 2px;
-    }
-
-    .brand-meta {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .brand-meta { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .header-actions { flex-shrink: 0; margin-left: auto; display: flex; align-items: center; gap: 2px; }
 
     .language-button {
-      min-width: 0;
+      min-width: 44px;
+      min-height: 44px;
       padding: 5px 1px;
       border: 0;
       background: transparent;
@@ -162,12 +143,12 @@
     .icon-button:hover { border-color: var(--line-strong); background: var(--surface-hover); }
     .icon-button:active { transform: translateY(1px); }
     .icon-button svg { width: 18px; height: 18px; display: block; }
-    .dialog-close { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
+    .dialog-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
     .dialog-close svg { width: 18px; height: 18px; }
 
     .header-icon-button {
-      width: auto;
-      height: auto;
+      width: 44px;
+      height: 44px;
       padding: 5px 1px;
       border: 0;
       border-radius: 0;
@@ -181,6 +162,7 @@
     .header-icon-button svg { width: 20px; height: 20px; }
 
     .main {
+      flex: 1 0 auto;
       width: min(1180px, 100%);
       margin: 0 auto;
       padding: 22px clamp(14px, 2.8vw, 30px) 54px;
@@ -188,32 +170,20 @@
 
     .page-intro {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
       padding: 0 2px 18px;
     }
 
-    .page-intro h1 {
-      margin: 0;
-      font-size: clamp(21px, 3vw, 26px);
-      line-height: 1.3;
-      letter-spacing: -.025em;
-    }
-
-    .page-intro p { margin: 5px 0 0; max-width: 760px; color: var(--muted); font-size: 13px; }
+    .page-intro p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; text-wrap: balance; }
 
     .local-badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       flex: 0 0 auto;
-      margin-top: 3px;
-      padding: 7px 0;
-      border: 0;
-      border-radius: 0;
       color: var(--accent);
-      background: transparent;
       font-size: 12px;
       font-weight: 500;
       white-space: nowrap;
@@ -221,47 +191,39 @@
 
     .local-badge svg { width: 15px; height: 15px; display: block; }
 
-    .workspace {
-      margin: 0 0 28px;
+    .workspace { margin-bottom: 14px; }
+    .workspace.has-files {
       padding: 20px;
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 14px;
       background: var(--surface);
-      box-shadow: var(--shadow-sm);
     }
 
+    .workspace:not(.has-files) .workspace-head { display: none; }
     .workspace-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 18px;
-      margin-bottom: 15px;
+      align-items: center;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
 
-    .workspace h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
-    .workspace-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-
-    .stats { display: flex; flex-wrap: wrap; gap: 7px; }
-
-    .stat {
-      min-width: 70px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: var(--surface-muted);
-      text-align: center;
-    }
-
-    .stat-value { display: block; font-size: 15px; font-weight: 780; line-height: 1.2; }
-    .stat-label { color: var(--muted); font-size: 10px; }
+    .workspace h2 { margin: 0; font-size: 17px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 5px 16px; }
+    .stat { display: flex; align-items: baseline; gap: 5px; }
+    .stat:lang(ja) { flex-direction: row-reverse; }
+    .stat-value { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-label { color: var(--muted); font-size: 12px; }
 
     .drop-zone {
       display: grid;
       place-items: center;
-      min-height: 230px;
-      padding: 30px 22px;
+      min-height: 280px;
+      padding: 32px 22px;
       border: 1.5px dashed var(--line-strong);
       border-radius: 14px;
-      background: #fbfbf9;
+      background: var(--surface);
       text-align: center;
       cursor: pointer;
       transition: border-color .16s ease, background .16s ease, transform .16s ease;
@@ -279,17 +241,12 @@
     .drop-zone-icon {
       display: grid;
       place-items: center;
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 12px;
-      border-radius: 14px;
-      background: var(--accent-soft);
+      margin: 0 auto 14px;
       color: var(--accent);
     }
 
-    .drop-zone-icon svg { width: 27px; height: 27px; display: block; }
-    .drop-zone strong { display: block; font-size: 16px; }
-    .drop-zone-copy { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .drop-zone-icon svg { width: 40px; height: 40px; display: block; }
+    .drop-zone strong { display: block; font-size: 16px; font-weight: 600; }
     #file-picker { display: none; }
 
     .button {
@@ -309,7 +266,7 @@
     .button.primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
     .button.danger { color: var(--danger); }
     .button:disabled { cursor: not-allowed; opacity: .46; }
-    .choose-button { margin-top: 16px; }
+    .choose-button { margin-top: 16px; min-height: 46px; min-width: 168px; border-radius: 9px; }
 
     .hint { margin: 10px 2px 0; color: var(--muted); font-size: 12px; text-align: center; }
 
@@ -380,14 +337,15 @@
 
     .remove-button { min-height: 34px; padding: 6px 10px; color: var(--muted); font-size: 12px; font-weight: 650; }
 
-    .section { padding: 0 0 26px; }
+    .section > details > summary { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .section > details > summary:focus-visible { outline-offset: -4px; }
+    .support-note { margin: 0; padding: 0 16px 16px; font-size: 12px; color: var(--muted); }
 
     details {
       border: 1px solid var(--line);
       border-radius: 12px;
       background: var(--surface);
       overflow: hidden;
-      box-shadow: var(--shadow-sm);
     }
 
     summary { cursor: pointer; padding: 14px 16px; font-weight: 720; }
@@ -397,23 +355,57 @@
     .support-item span { display: block; color: var(--muted); font-size: 10px; }
     .support-item strong { display: block; margin-top: 2px; overflow-wrap: anywhere; font-size: 12px; }
 
-    .license-notices { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .license-notices section { padding: 0 16px 16px; }
-    .license-notices h2 { margin: 14px 0 6px; color: var(--text); font-size: 13px; }
+    .build-info-details, .license-details, .license-notices {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      border-top: 1px solid var(--line);
+      overflow: visible;
+    }
+    .build-info-details { margin-top: 22px; border-bottom: 1px solid var(--line); }
+    .build-info-details > summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 2px;
+      list-style: none;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .build-info-details > summary::-webkit-details-marker { display: none; }
+    .build-info-details > summary:hover { color: var(--accent); }
+    .about-icon { width: 19px; height: 19px; flex: 0 0 auto; color: var(--accent); }
+    .about-chevron { width: 16px; height: 16px; flex: 0 0 auto; margin-left: auto; color: var(--muted); }
+    .build-info-details[open] .about-chevron { transform: rotate(180deg); }
+    .about-list { margin: 0; padding: 0 2px 10px; }
+    .about-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: baseline; gap: 8px 14px; padding: 11px 0; }
+    .about-row + .about-row { border-top: 1px solid var(--line); }
+    .about-row dt { color: var(--muted); font-size: 12px; }
+    .about-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; }
+    #buildVersion { font-weight: 700; color: var(--accent); }
+    #buildDate { font-size: 12px; }
+    .license-details > summary, .license-notices > summary { min-height: 44px; padding: 12px 2px; color: var(--accent); font-size: 12px; font-weight: 600; }
+    .license-notices h2 { margin: 14px 0 6px; font-size: 13px; }
     .license-notices p { margin: 6px 0; }
-    .license-notices pre {
-      margin: 8px 0 0;
-      padding: 12px;
-      overflow: auto;
-      border-radius: 9px;
-      background: var(--surface-muted);
+    .build-info-details pre {
+      margin: 0 0 14px;
+      padding: 0 2px;
       color: var(--muted);
-      font-size: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.65;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
-    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 34px; color: var(--muted); font-size: 12px; }
+    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 32px; color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .footer-meta { display: flex; align-items: center; gap: 8px; }
+    .footer-link { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+    .footer-link:hover { text-decoration: underline; }
+    .footer-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .footer-link svg { width: 15px; height: 15px; }
 
     .toast {
       position: fixed;
@@ -448,7 +440,7 @@
 
     dialog::backdrop { background: rgba(15, 17, 14, .52); backdrop-filter: blur(4px); }
 
-    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px 11px 18px; border-bottom: 1px solid var(--line); }
     .dialog-header h2 { margin: 0; font-size: 17px; }
     .dialog-body { padding: 20px 20px 28px; overflow: auto; max-height: calc(100dvh - 102px); }
 
@@ -468,15 +460,6 @@
     .dialog-body ul, .dialog-body ol { margin: 8px 0 0; padding-left: 22px; }
     .dialog-body li + li { margin-top: 7px; }
 
-    .dialog-note {
-      margin-top: 12px;
-      padding: 11px 12px;
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
-      border-radius: 10px;
-      background: var(--accent-soft);
-      color: var(--text) !important;
-    }
-
     code { padding: 1px 5px; border-radius: 5px; background: var(--surface-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -485,11 +468,6 @@
     #appConfirmDialog[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 28px); }
     #appConfirmDialog .app-confirm-header { flex: 0 0 auto; }
     #appConfirmDialog .app-confirm-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-    @media (max-width: 420px) {
-      .brand-name { display: flex; flex-wrap: wrap; gap: 2px 7px; white-space: normal; overflow: visible; }
-      .version-badge { flex: 0 0 auto; margin-left: 0; white-space: nowrap; }
-      .header-actions { flex-shrink: 0; }
-    }
 
     .app-confirm-dialog {
       width: min(420px, calc(100% - 24px));
@@ -518,39 +496,34 @@
     .app-confirm-button.danger { border-color: var(--danger); background: var(--danger); color: #fff; }
     .app-confirm-button:focus-visible, .app-confirm-close:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 2px; }
 
-    .build-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 16px 16px; }
-    .build-info-item { padding: 11px; border-radius: 10px; background: var(--surface-muted); }
-    .build-info-item span { display: block; color: var(--muted); font-size: 10px; }
-    .build-info-item strong { display: block; overflow-wrap: anywhere; font-size: 12px; }
-
     @media (max-width: 820px) {
-      .page-intro { align-items: stretch; flex-direction: column; gap: 10px; }
-      .local-badge { align-self: flex-start; }
-      .workspace-head { align-items: stretch; flex-direction: column; }
       .support-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px), (hover: none) and (pointer: coarse) {
+      .drop-zone:not(.has-files) strong, .help-drop { display: none; }
+      .drop-zone:not(.has-files) .choose-button { margin-top: 0; }
+      .drop-zone:not(.has-files) { border-style: solid; }
     }
 
     @media (max-width: 520px) {
       footer { display: none; }
-      .local-badge { display: none; }
+      .local-badge, .brand-meta { display: none; }
       :root { --header-height: 58px; }
-      .header-inner { padding-block: 8px; }
-      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .header-inner { padding-block: 7px; gap: 6px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 34px; height: 34px; }
       .brand-name { font-size: 15px; }
-      .brand-meta { display: none; }
-      .header-actions { gap: 11px; }
-      .language-button, .header-icon-button { padding-block: 6px; }
-      .main { padding-top: 18px; }
+      .header-actions { margin-right: -10px; }
+      .main { padding-top: 16px; }
       .page-intro { padding-bottom: 14px; }
-      .workspace { padding: 14px; border-radius: 14px; }
+      .workspace.has-files { padding: 14px; }
       .stats { width: 100%; }
-      .stat { flex: 1 1 0; min-width: 0; }
-      .drop-zone { min-height: 205px; padding: 25px 15px; }
+      .drop-zone { min-height: 200px; padding: 24px 15px; }
       .toolbar, .button-row { width: 100%; }
       .button-row .button { flex: 1 1 auto; }
       .file-row { align-items: flex-start; }
       .remove-button { padding-inline: 8px; }
-      .build-info-grid { grid-template-columns: 1fr; }
       .app-confirm-dialog { width: 100%; max-width: none; margin: auto 0 0; border-width: 1px 0 0; border-radius: 22px 22px 0 0; }
       .app-confirm-dialog::backdrop { background: rgba(0, 0, 0, .42); backdrop-filter: blur(2px); }
       .app-confirm-header { padding: 14px 18px 12px; }
@@ -569,71 +542,220 @@
     }
 
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    .page-intro h1 { font-size: 26px; line-height: 1.3; min-height: 1.3em; }
     .image-row { align-items: center; }
     .image-thumb { flex: 0 0 88px; width: 88px; height: 72px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-muted); padding: 3px; overflow: hidden; cursor: zoom-in; }
     .image-thumb:disabled { cursor: default; }
     .image-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .image-thumb img:not([src]) { visibility: hidden; }
+    .image-thumb img[data-failed], .image-thumb img:not([data-failed]) + span { display: none; }
     .image-thumb span { font-size: 10px; line-height: 1.3; display: block; color: var(--muted); }
     .image-usage { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .original-warning { margin: 12px 0; padding: 10px 12px; background: #fff8e6; color: #665122; border-radius: 8px; font-size: 12px; }
-    #previewDialog { width: min(1000px, calc(100% - 24px)); }
-    #previewImage { display: block; max-width: 100%; max-height: 65vh; margin: auto; object-fit: contain; }
-    .preview-meta { font-size: 12px; overflow-wrap: anywhere; }
-    @media (max-width: 520px) { .page-intro h1 { font-size: 21px; min-height: 2.6em; } .image-thumb { flex-basis: 64px; width: 64px; height: 60px; } }
-    .filter-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
-    .filter-panel label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; min-width: 0; }
-    .filter-panel input, .filter-panel select { min-width: 0; width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: white; padding: 7px; font: inherit; color: var(--text); }
-    .export-option { display: block; margin: 12px 0; font-size: 12px; }
-    .image-row details { max-width: 260px; font-size: 11px; }
-    @media (max-width: 520px) { .image-row { flex-wrap: wrap; } .image-row details { flex-basis: 100%; max-width: 100%; } }
+    #previewDialog {
+      width: min(1000px, calc(100% - 24px));
+      max-width: none;
+      max-height: calc(100dvh - 24px);
+      border: 0;
+      border-radius: 12px;
+    }
+    #previewDialog[open] { display: flex; flex-direction: column; }
+    .preview-header, .preview-actions { flex: none; display: flex; align-items: center; gap: 12px; }
+    .preview-header { padding: 5px 10px 5px 18px; }
+    #previewTitle { margin: 0 auto 0 0; font-size: 16px; }
+    .preview-nav { display: flex; align-items: center; gap: 8px; }
+    .preview-nav button, #closePreview {
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .preview-nav button:disabled { opacity: .38; cursor: default; }
+    .preview-nav button:hover:not(:disabled), #closePreview:hover { background: var(--surface-hover); }
+    #closePreview { color: var(--text); }
+    .preview-header svg { width: 19px; height: 19px; flex: none; }
+    #previewPosition { font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+    .preview-stage {
+      position: relative;
+      height: min(65dvh, 770px);
+      min-height: 0;
+      background: var(--surface-muted);
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    #previewImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    #previewStatus { margin: 0; padding: 12px; max-width: 42em; font-size: 14px; text-align: center; }
+    #previewStatus:empty, #previewSaveStatus:empty { display: none; }
+    .preview-info {
+      flex: none;
+      padding: 10px 18px 0;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      max-height: min(24dvh, 9em);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .preview-info p { margin: 0; }
+    .preview-info:focus-visible, .preview-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    #previewSaveStatus { color: var(--accent); font-weight: 600; }
+    #previewSaveStatus.is-error { color: var(--danger); }
+    #previewMeta { white-space: pre-line; }
+    .preview-info .preview-warning { margin-top: 4px; font-size: 12px; color: #72571a; }
+    .preview-actions { justify-content: space-between; padding: 10px 18px 14px; }
+    .preview-actions label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+    #previewSelected { margin: 0; width: 19px; height: 19px; accent-color: var(--accent); flex: none; cursor: pointer; }
+    #previewSelected:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    #previewSave { flex: none; min-height: 44px; border-radius: 7px; font-size: 14px; }
+    @media (max-width: 580px), (max-height: 420px) {
+      #previewTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .preview-header { padding-inline: 6px; gap: 4px; }
+      .preview-nav { flex: 1; justify-content: space-around; gap: 0; }
+      .preview-info { padding-inline: 12px; }
+      .preview-actions { padding: 8px 12px 12px; gap: 8px; }
+      .preview-actions label, #previewSave { font-size: 13px; }
+      #previewSave { padding-inline: 10px; }
+    }
+    @media (max-width: 380px), (max-height: 420px) {
+      .preview-nav span[data-i18n] { display: none; }
+    }
+    @media (min-width: 520px) and (max-height: 420px) {
+      #previewDialog[open] {
+        display: grid;
+        height: calc(100dvh - 24px);
+        grid-template-columns: minmax(0, 1fr) clamp(290px, 38%, 380px);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      .preview-stage { grid-row: 1 / 4; grid-column: 1; height: auto; }
+      .preview-info { min-height: 0; max-height: none; align-self: center; }
+    }
+    @media (max-height: 420px) {
+      .preview-header { padding-block: 2px; }
+      .preview-info { padding-top: 4px; }
+      .preview-actions { padding-block: 4px; }
+    }
+    @media (max-width: 520px) { .image-thumb { flex-basis: 64px; width: 64px; height: 60px; } }
+    .filter-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 10px 12px; margin: 8px 0 0; }
+    .filter-panel[hidden] { display: none; }
+    .filter-panel label { display: grid; gap: 3px; min-width: 0; font-size: 12px; color: var(--muted); }
+    .filter-panel input, .filter-panel select {
+      width: 100%; min-width: 0; min-height: 44px; padding: 7px 2px; font: inherit; font-size: 14px; color: var(--text);
+      border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: var(--surface);
+    }
+    .filter-panel :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .filter-search { grid-column: 1 / -1; }
+    .search-field { position: relative; }
+    .search-field svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--accent); pointer-events: none; }
+    .search-field input { appearance: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px 8px 38px; font-size: 16px; }
+    .filter-details .button, .pagination .button { min-height: 44px; padding: 6px; border: 0; border-radius: 5px; font-size: 13px; font-weight: 600; background: transparent; color: var(--accent); }
+    .filter-details .button:hover:not(:disabled), .pagination .button:hover:not(:disabled) { background: var(--surface-muted); }
+    #advanced-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    #advanced-toggle::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+    #advanced-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    #advanced-filters { margin-top: 14px; }
+    .filter-options { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 12px; }
+    #filter-summary { margin: 0; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    #select-matching { padding-inline: 12px; background: var(--accent-soft); font-weight: 700; }
+    #select-matching:hover:not(:disabled) { color: white; background: var(--accent); }
+    #reset-filters { margin-left: auto; color: var(--muted); }
+    .duplicate-options { display: flex; gap: 0 16px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .export-option { display: flex; gap: 7px; align-items: center; min-height: 44px; font-size: 12px; line-height: 1.6; cursor: pointer; }
+    .export-option input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 13px; }
+    @media (min-width: 640px) {
+      .filter-panel { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.25fr) auto; }
+      #advanced-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 872px) {
+      .filter-panel { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1fr) auto; gap: 16px; }
+      .filter-search { grid-column: auto; }
+    }
+    @media (max-width: 639px) {
+      .filter-panel input { font-size: 16px; }
+    }
+    @media (max-width: 739px) {
+      .filter-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; margin-top: 4px; }
+      .filter-options .button { padding-inline: 2px; }
+      #filter-summary { grid-column: 1 / -2; }
+      #reset-filters { grid-area: 1 / -2; }
+      #select-matching { padding-inline: 2px; }
+      .duplicate-options { margin: 0; }
+      #group-button { padding-inline: 0; }
+    }
+    @media (max-width: 520px) {
+      .filter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #select-matching { grid-column: 1 / -1; }
+      .image-tools { row-gap: 0; }
+      .image-tools > span { flex-basis: 100%; }
+    }
+    .image-tools .button { min-height: 44px; padding-inline: 4px; border: 0; color: var(--accent); }
+    .image-row details { max-width: 260px; font-size: 12px; border: 0; border-radius: 0; overflow: visible; }
+    .image-row details summary { min-height: 44px; padding: 12px 2px; color: var(--accent); }
+    .image-row details .image-usage { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+    .image-row details input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+    @media (max-width: 739px) {
+      .image-row { flex-wrap: wrap; }
+      .image-row details { order: 1; flex-basis: 100%; max-width: 100%; }
+    }
 
     /* The file picker is a large landing target only until a document has been added. */
-    .drop-zone.has-files { display: block; min-height: 0; padding: 12px 14px; text-align: left; border-style: solid; background: #f7faf8; }
+    .drop-zone.has-files { display: block; min-height: 0; padding: 10px 14px; text-align: left; border: 1px solid transparent; border-radius: 9px; background: var(--surface-muted); }
     .drop-zone.has-files > div { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
     .drop-zone.has-files .drop-zone-icon { width: 38px; height: 38px; margin: 0; border-radius: 10px; }
     .drop-zone.has-files .drop-zone-icon svg { width: 22px; height: 22px; }
     .drop-zone.has-files strong { min-width: 0; font-size: 13px; font-weight: 700; }
-    .drop-zone.has-files .drop-zone-copy { display: none; }
-    .drop-zone.has-files .choose-button { margin: 0; white-space: nowrap; }
+    .drop-zone.has-files .choose-button { margin: 0; min-width: 0; min-height: 44px; white-space: nowrap; }
+    .drop-zone.has-files.drag-over { background: var(--accent-soft); border-color: var(--accent); }
     .workspace.has-files .supported-hint { display: none; }
     .results-ui[hidden], .file-list[hidden], .pagination[hidden], #cancel-work[hidden] { display: none !important; }
     .results-ui { margin-top: 14px; }
-    .results-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .results-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 2px 14px; border-bottom: 1px solid var(--line); }
     .results-selection { min-width: 0; }
     .results-label { margin: 0 0 3px; font-size: 11px; color: var(--muted); }
     .results-selection .selected-summary { margin: 0; font-size: 16px; font-weight: 750; color: var(--text); }
     .selection-buttons { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 6px; }
     .selection-buttons .button { min-height: 34px; padding: 4px 8px; border-color: transparent; font-size: 12px; color: var(--accent); }
     .selection-buttons .button:hover:not(:disabled) { border-color: var(--line); }
-    .results-actions > .button { min-height: 46px; flex: 0 0 auto; }
-    .results-secondary { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
-    .results-minor { display: flex; flex-wrap: wrap; gap: 7px; margin-left: auto; }
-    .results-minor .button { min-height: 38px; font-size: 12px; }
-    .filter-details { flex: 1 1 250px; min-width: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: none; }
-    .filter-details > summary { padding: 8px 2px; color: var(--accent); font-size: 13px; }
-    .filter-details[open] { flex-basis: 100%; order: 2; padding: 0 12px 12px; border: 1px solid var(--line); background: var(--surface); }
-    .filter-details[open] > summary { padding-top: 12px; }
-    .filter-details .filter-panel { margin-top: 6px; }
-    .filter-details .original-warning { margin-bottom: 0; }
-    .filter-details .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-details .pagination { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-details .export-option { line-height: 1.6; }
-    .results-ui .selection-notice { text-align: left; margin: 0 2px 9px; }
+    .zip-action { display: grid; gap: 6px; justify-items: end; flex: none; }
+    .zip-action .button { min-height: 46px; }
+    #hidden-selection { margin: 0; color: #825415; font-size: 12px; font-weight: 600; text-align: right; }
+    .results-secondary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 8px; }
+    .results-minor { grid-area: 1 / 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    .results-minor .button { min-height: 44px; font-size: 12px; }
+    .filter-details { grid-area: 1 / 1 / auto / -1; min-width: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+    .filter-details > summary { width: fit-content; max-width: calc(100% - 110px); min-height: 44px; padding: 12px 2px; color: var(--accent); font-size: 13px; }
+    .filter-details .original-warning { margin: 6px 0 0; }
+    @media (max-width: 560px) {
+      .results-secondary:has(#cancel-work:not([hidden])) .filter-details { grid-row: 2; }
+      .results-secondary:has(#cancel-work:not([hidden])) .results-minor { grid-column: 1 / -1; }
+    }
+    .workspace.has-files .selection-notice { text-align: left; margin: 14px 2px 0; }
+    .selection-notice:not(:empty) + .results-ui { margin-top: 9px; }
     @media (max-width: 520px) {
       .drop-zone.has-files { min-height: 0; padding: 10px; }
       .drop-zone.has-files > div { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; }
       .drop-zone.has-files .drop-zone-icon { width: 32px; height: 32px; }
       .drop-zone.has-files .drop-zone-icon svg { width: 19px; height: 19px; }
       .drop-zone.has-files strong { font-size: 12px; overflow-wrap: anywhere; }
-      .drop-zone.has-files .choose-button { flex: none; min-height: 38px; padding: 7px 10px; font-size: 12px; }
-      .results-actions { flex-direction: column; align-items: stretch; gap: 11px; padding: 13px; }
-      .results-actions > .button { width: 100%; }
-      .selection-buttons .button { flex: 0 1 auto; }
-      .results-secondary { gap: 5px; }
-      .filter-details { flex-basis: 100%; }
-      .results-minor { width: 100%; justify-content: flex-end; }
-      .results-minor .button { flex: 0 1 auto; }
+      .drop-zone.has-files .choose-button { flex: none; padding: 7px 10px; font-size: 12px; }
+      .results-actions { flex-direction: column; align-items: stretch; gap: 11px; }
+      .zip-action { justify-items: stretch; }
+      .zip-action .button { width: 100%; font-size: 14px; padding-inline: 8px; text-wrap: balance; }
+      #hidden-selection { text-align: center; }
+      .selection-buttons .button, .image-toggle, .remove-button { min-height: 44px; }
+      .results-minor .button { padding-inline: 10px; }
+      .filter-details > summary { max-width: calc(100% - 98px); }
+      .selection-buttons .button { padding-inline: 5px; }
     }
   </style>
 </head>
@@ -645,8 +767,8 @@
           <svg viewBox="21.38672 21.38672 1051.15723 1051.15723" xmlns="http://www.w3.org/2000/svg" width="48" height="48" preserveAspectRatio="none"><rect x="22" y="22" width="1050" height="1050" rx="262.5" fill="#16624f"/><path d="m420 111.5c7.5-1 15.5-0.5 22.5-0.5h44 136 38c11.5 0 22 0 29.5 9.5 8 10 5 26 5 38v88 69c0 10.5 2 22.5-5.5 31.5-7.5 8.5-17 8.5-28 8.5s-21.5 0-32 0h-165-30c-13.5 0-26 0.5-33-13.5-3.5-7-2.5-14.5-2.5-22v-33-125c0-18.5-4.5-46 20.5-50zm8 25c-5 1.5-4.5 7-4.5 11v32 107 28c0 3.5-1 9.5 1 13 2.5 4 9.5 2.5 13.5 2.5h40 145 35c3.5 0 10 1.5 12.5-2.5 2.5-3.5 1-17.5 1-22v-59-79-20c0-3 0.5-6.5-1-9-3-4-11-2.5-15.5-2.5h-42-128-38c-6 0-13-1-18.5 0.5zm-38 3v23.5c-11 3-22.5 5-34 7.5-25.5 5.5-51 11.5-76.5 17.5-9.5 2-18.5 4-28 6-3.5 1-9 1-11.5 3.5-3 3-1 7-0.5 10.5 2 9 4 17.5 6 26.5 6.5 29.5 12.5 59 19.5 88.5 1.5 7.5 3 15 4.5 22 1 4 1 8 4 11 8.5 2 21.5-3.5 30-5.5 17.5-3.5 35-7.5 53-11.5 10.5-2.5 22-6.5 33-6.5 1 5.5 1.5 10 4 15 1 2.5 3 4.5 4 7-12 4-25.5 6-38 8.5-19.5 4-38.5 9-58 13-11.5 2.5-26.5 9-38 4-16-7-16.5-27.5-19.5-42.5-7.5-36-16-72-24-108-3-13.5-10.5-33.5-1.5-45.5 8-10.5 34-13.5 47-16 29.5-6.5 59.5-13.5 89-20 11.5-2.5 23.5-6.5 35.5-7.5zm307 214c5.5-8 6-13 8.5-22 38.5 8 76.5 16.5 115 24.5 5-3.5 5-12 6.5-17.5 3.5-16 6.5-32 10.5-48 5-22.5 9.5-45.5 15-68 1.5-5.5 2.5-11 3.5-16 0.5-2.5 1.5-5.5 0.5-8-2-3-6.5-3-9.5-4-9-2-18.5-4-27.5-6-27-6-53.5-12.5-80.5-18-11-2.5-23.5-3.5-34-8v-23c11 0 28.5 6 40 8.5 30 6 59.5 13.5 89 20 13 3 35.5 4.5 43.5 16 8.5 12 1.5 30.5-2 44-8.5 36-16 72.5-24 109-3 14.5-3.5 35-19 42.5-11 5-27.5-1-39-3.5-19.5-4.5-39-9-59-13-7.5-1.5-15.5-3.5-23-5-5-1-10-2-14.5-3.5zm-218.5-195c4.5-1 9-1 13.5 0 31.5 7.5 31 54.5-1 60-4.5 1-9.5 1-14-0.5-30.5-8.5-29.5-53 1.5-60zm254 32c32-6 40.5 42 9.5 48.5-32 6.5-40.5-42.5-9.5-48.5zm-440 14c4-1 8.5-1 12.5 0 27 7 25 46.5-2.5 51-3.5 0.5-7.5 0.5-11-0.5-26.5-7-25-46 1-51zm307 6c1.5 0.5 2.5 0.5 3.5 1 4 3 13 16 17 21 9 11 17.5 22 26 33 3.5 4 10.5 11 12 16s0.5 12 0.5 17.5 1 12-1.5 17c-4 2.5-9.5 1.5-14 1.5h-33-124-36c-4.5 0-11 1.5-15-1.5-4.5-8.5 1.5-13.5 7-19 12-12.5 24.5-25 37-37 3-3 11-13 15.5-13.5 4-0.5 6 2.5 8.5 5 6.5 5.5 12.5 11.5 19 17 3 3 7 8 12 6 3.5-1.5 11-11 14-14 11-11.5 22.5-22.5 34-34 4.5-4.5 12-13.5 17.5-16zm-225 26.5c1 0 2 0 3 1 1.5 1 11.5 9.5 12 11 1 3.5 0 17 0 22 0 15.5 1.5 32-0.5 47.5-7.5 3-17 4-25 6-17 4-34 7.5-51 11-7.5 1.5-26 7.5-32.5 6-6-6-1.5-13 2-19 7.5-11.5 14.5-23 21.5-34.5 3-5 5.5-10.5 9.5-14.5 10-1 16.5 11.5 26 12.5 4-2.5 6.5-8 8.5-12 5.5-9 11-17.5 17-26 2.5-4 4.5-9 8.5-11.5zm420 15.5c4.5 6 7 14.5 10 21.5 4 9 8 17.5 11.5 26.5 1.5 3.5 4.5 8 5 12 0.5 5-2 11-3 16-1 4-1 9-3.5 12.5-3.5 2-7 0.5-10.5-0.5-6.5-1.5-13-3-19.5-4-26.5-6-53-10.5-79-18-1-6-0.5-12-0.5-18 0-2.5-0.5-6.5 0-9 1-2.5 5.5-5 7.5-6.5 5.5-4 18-16 24-17 3.5 5 7.5 10.5 11 15.5 4.5 0 8-4 11.5-7 7.5-6 15-12 22.5-17.5 4-3 7.5-7.5 13-6.5zm-191 225h-33.5v69.5h-28.5c-5.5 0-11 0.5-16-0.5v-68c-9-2.5-26 1.5-33.5-2-2-4.5 2-7 5-10 5.5-6 11-12.5 16.5-18.5 8.5-9 16.5-18.5 24.5-27.5 2.5-3 6-8.5 10.5-8.5 4 0 11 10 14 13 11 12.5 22 24.5 33 37 4 4.5 10.5 9 8 15.5zm116 424c-1-7-0.5-15-0.5-22v-42c0-43.5 0.5-86.5 0-130v-46c0-8.5 1-18-2-26.5-2-6-6.5-10-10.5-14.5-8-9.5-17-18-25-28 2.5-18.5 6-36.5 8.5-55 1.5-12 2-24.5 13-32.5s23-5.5 35-3.5c18.5 3 37.5 6.5 56 10 27 5 54.5 10 82 14 10 1.5 20 3 30 5 5.5 1 11 1.5 16 4 9 4.5 13.5 16 19 24 9 14.5 18.5 28.5 27.5 42.5 4 6 9.5 12.5 11.5 19 2.5 7.5-0.5 15.5-1.5 23-2.5 15.5-5 31-8 46-10 56.5-19.5 113-28.5 170-2 14-4.5 27.5-6.5 41-2 12.5-3.5 23.5-16.5 29.5-8 4-16 2.5-24.5 1-11.5-2-23.5-4-35-6-31.5-5-63.5-10.5-95-16-15-3-30.5-4.5-45.5-7.5zm-318.5-346c-2.5 2-5 4-7.5 7-2 2.5-3 5-5.5 7-13.5-10.5-25.5-23.5-38-35-5-4.5-10.5-11.5-17-14-1.5 5.5 0.5 13 1 18.5 2 12 3 24 4.5 35.5 1 6 0.5 12.5 7 15.5 4.5 2 9.5 0.5 14 0 8-1.5 15.5-3 23.5-4v309.5c-49.5 7.5-98.5 17-147.5 24.5-10.5 1.5-21 3.5-32 5.5-8.5 1.5-16.5 3.5-25-0.5-11.5-5.5-13.5-16-15-27-3-19.5-6-38.5-9-58-10-67-20.5-134-30-201-2.5-18.5-5.5-36.5-8-55-1.5-9.5-4.5-20-1.5-29 5-17.5 19-19 34.5-21.5s31.5-5 47-8c31.5-6 63.5-10.5 95-16 9.5-1.5 19.5-3.5 29-5 6.5-1 12.5-3 19-1.5 9.5 2 15.5 10 22.5 16.5 7.5 7 15 14.5 22.5 21.5 5.5 5 11.5 9.5 15.5 15.5zm512.5-2.5c-1.5 5-2 10.5-3 15.5-2 10.5-3.5 21.5-5 32-1 6-3.5 13 0.5 18.5 3.5 5 10.5 5 16 6 9 1.5 18 3 27 4.5 5 1 10 2.5 15 2 0-0.5 0.5-1 0.5-2 0-1.5-2-3.5-3-5-2.5-4.5-5.5-8.5-8.5-12.5-9-14.5-18.5-28-28-42-3.5-5-7-13.5-12-17zm-491.5 8.5c16.5-1.5 34 0 50.5 0h99 41c7.5 0 16-1 22.5 2s11.5 10 16 15c7 8 14.5 16 22 24s14.5 16 21.5 24.5c3.5 4 8.5 8.5 10 14 1.5 6 1 12.5 1 19v33 104 113c0 14.5 3.5 34-10 44-7.5 5.5-16.5 5-25 5h-39-164-33c-13.5 0-26 0.5-33.5-13-4-7-3.5-15-3.5-23v-38-148-132c0-7.5-1-15.5 0.5-23 2.5-11 12.5-19.5 23.5-20zm205.5 20c-2 5-1 11.5-0.5 17v34c0 6-0.5 12.5 4.5 17 4 3.5 10.5 3 15.5 3h28c5 0 10 0.5 14.5-0.5-1.5-5.5-10.5-13-14.5-17.5-11-13-22-25.5-33-38-4-4.5-8.5-12-14-14.5zm-254.5 92c-5.5 1-11 1.5-16.5 2.5-2.5 5.5-4.5 10.5-7 16-3.5-4-6.5-8.5-10-12.5-6 1-11.5 2.5-17.5 3.5 7 8.5 13.5 17.5 20.5 26-4 10.5-8.5 21.5-12.5 32 6-1 11.5-2 17-3 2-5.5 4-11 6-16 3.5 4.5 7.5 9 11 13.5 5.5-1 11.5-2 17-3-7-9-13.5-18-20.5-27 4-10.5 8-20.5 12-31zm-167.5 8c-5.5 1-10.5 2-16 3 1 8.5 2 16.5 3 25-10-7.5-24-2.5-29 8.5-7 15-3 37.5 12 46 4.5 2.5 10 3.5 15.5 2 5-1.5 7.5-5 11-8.5 0.5 1 0.5 4 1.5 5 1.5 1 12.5-1.5 15-2-4-26.5-8-52.5-12-79zm542-0.5c-2 6-2.5 13-3.5 19.5-2 11.5-4 23.5-6 35-1.5 8-5 17-3.5 25 5 1 10 1.5 15 2.5 1.5-8.5 3.5-17 5-25.5 3 3 5.5 6 10 7.5 24 7 35.5-27.5 29-45-5-14-18-20-31-11 0-1 0.5-4-0.5-5-1.5-1.5-12-2.5-14.5-3zm-424 16.5c-8.5-15.5-29.5-16.5-40.5-3-6 7.5-7.5 18-6 27 3 16 17 28.5 33.5 24 5-1.5 9-4 12-8 2.5-3 4-7 5-11l-13.5-6c-1.5 2.5-3 6-5.5 7.5-8.5 5-14.5-4.5-15.5-12-1-7 3-17 12-15 3.5 0.5 5 3.5 7.5 5.5 4-3 7.5-6.5 11-9.5zm547-9.5-3 14h-6.5c-1 5-2 9.5-2.5 14.5 2 0.5 4 1 6 2 0 13-11.5 38 7 44 2.5 0.5 4.5 1 7 1 4 0 7-0.5 10-2.5-0.5-4.5-1.5-9-2-13.5h-7.5c-2.5-6-0.5-20.5 2.5-26h10.5c0.5-4.5 1-9 2-14-3-0.5-6-1.5-9-2v-15c-5-1-9.5-2-14.5-2.5zm-64 3.5c-4.5 26-9 52-13.5 78.5 5.5 1 10.5 2 16 3 1.5-8.5 3-17 5-25 4 3 6.5 7 12 8 21.5 3.5 33-24 28.5-41.5-2.5-9.5-9-18.5-19.5-19-5-0.5-8.5 2.5-13 4 0-1 0.5-3.5 0-4.5-1-1.5-12.5-3-15-3zm-565 4c-33.5 6-26 65 9 60.5 36.5-4.5 28-67-9-60.5zm525 6c16.5-4.5 14.5 27.5 1 28-13.5 0-12-25-1-28zm151 8.5c-5.5-1.5-12.5-3-18-2 4 10 7.5 20 11.5 30-7.5 8.5-14.5 17.5-22 26 6 1 11.5 2 17.5 3 3.5-4.5 7.5-9 11-13 2.5 5.5 4.5 11 7 16.5 5.5 0.5 11.5 2.5 17 1.5-4-10.5-7.5-20.5-11.5-31 7-8.5 13.5-16.5 20.5-25-3.5-3-11.5-3-16.5-3.5-3.5 4.5-7.5 8.5-11 13-2-5-4-10.5-6-15.5zm-385-1.5h-21v91.5h21v-91.5zm294 2.5c16-3 13.5 28-0.5 28s-11-26 0.5-28zm-581 1c13.5-0.5 16.5 27 3 28-14 1.5-17-27.5-3-28zm-60 10c13.5-2 17.5 27.5 3 28.5-13.5 1-16-26.5-3-28.5zm409 16.5c-15-10.5-50-9.5-53 13-2 15 9 20 21.5 22.5 5.5 1 13 0.5 14 7-5.5 9-23 1.5-30.5-2-2 5-4.5 10-6.5 15 13 11.5 49.5 11.5 55.5-8.5 1-3 1-6 1-9-1.5-12-11.5-16-22.5-18-4.5-1-10-0.5-13-5 2-11 21-3 27.5-1l6-15zm-135-5h-23c7 11 14 22 21 32.5-7.5 11-15 22-22 33 3.5 2.5 17.5 1.5 22.5 1 4.5-6 8.5-12 13-18 4 6 8.5 12 12.5 18 4.5 0.5 19.5 1.5 22.5-1-7.5-11-14.5-22-22-33 7-11 14-22 21-32.5h-22.5l-12 17c-3.5-5.5-7.5-11.5-11-17zm163 0h-23.5c7 11 14 22 21 32.5l-22.5 33c4 2.5 18 1.5 23 1l12-18c4.5 6 8.5 12 13 18.5 5 0.5 19 1.5 22.5-1-7.5-11-14.5-22-22-33 7-11 14-22 21.5-32.5h-22.5c-3.5 5.5-7.5 11.5-11 17-3.5-5.5-7.5-11.5-11-17z" fill="#fdfdfd" fill-rule="evenodd" stroke="#fdfdfd" stroke-linejoin="round" stroke-width=".25"/></svg>
         </div>
         <div class="brand-copy">
-          <p class="brand-name"><span>Office Image Extractor</span><span class="version-badge" id="versionBadge">v1.1.1</span></p>
-          <p class="brand-meta" data-i18n="brandMeta">単一HTML・ローカル処理</p>
+          <h1 class="brand-name">Office Image Extractor</h1>
+          <p class="brand-meta" data-i18n="brandMeta">埋め込み画像を元の形式で抽出</p>
         </div>
       </div>
       <div class="header-actions">
@@ -661,46 +783,44 @@
   </header>
 
   <main class="main">
-    <section class="page-intro" aria-labelledby="heroTitle">
-      <div>
-        <h1 id="heroTitle" data-i18n="introTitle">Officeファイルから画像をまとめて抽出</h1>
-        <p data-i18n="lead">Excel、PowerPoint、Wordに埋め込まれた元画像を、ブラウザー内だけで取り出してZIPにまとめます。</p>
-      </div>
+    <div class="page-intro">
+      <p data-i18n="lead">Excel、PowerPoint、Wordの画像を1枚ずつ、またはZIPにまとめて保存できます。</p>
       <div class="local-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
         <span data-i18n="localBadge">完全ローカル処理</span>
       </div>
-    </section>
+    </div>
 
     <section class="workspace" aria-labelledby="workspaceTitle">
       <div class="workspace-head">
-        <div>
-          <h2 id="workspaceTitle" data-i18n="workspaceTitle">画像抽出</h2>
-          <p data-i18n="workspaceBody">Officeファイルを選択すると、埋め込み画像を自動で検出します。</p>
-        </div>
+        <h2 id="workspaceTitle" data-i18n="workspaceTitle">抽出結果</h2>
         <div class="stats" aria-live="polite">
-          <div class="stat"><span class="stat-value" id="fileStat">0</span><span class="stat-label" data-i18n="files">ファイル</span></div>
-          <div class="stat"><span class="stat-value" id="imageStat">0</span><span class="stat-label" data-i18n="images">画像</span></div>
-          <div class="stat"><span class="stat-value" id="errorStat">0</span><span class="stat-label" data-i18n="errors">エラー</span></div>
+          <div class="stat"><span class="stat-value" id="fileStat">0</span><span class="stat-label" id="fileStatLabel">ファイル</span></div>
+          <div class="stat"><span class="stat-value" id="imageStat">0</span><span class="stat-label" id="imageStatLabel">画像</span></div>
+          <div class="stat"><span class="stat-value" id="errorStat">0</span><span class="stat-label" id="errorStatLabel">エラー</span></div>
         </div>
       </div>
 
-      <section id="drop-zone" class="drop-zone" role="button" tabindex="0" data-i18n-aria-label="chooseFiles" aria-label="Officeファイルを選択">
+      <section id="drop-zone" class="drop-zone" data-i18n-aria-label="chooseFiles" aria-label="ファイルを選択">
         <div>
           <div class="drop-zone-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20H4V3h9l4 4v3M13 3v5h4M7 11h3M7 14h2"/><rect x="12" y="13" width="10" height="8" rx="1.5"/><path d="m13 20 3-3 2 2 2-2 2 2M8 18h3m-2-2 2 2-2 2"/></svg>
+            <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 29H4V3h10l6 6v5M14 3v6h6M8 14h7M8 19h3M8 24h3"/>
+              <path d="M28 4v10m-4-4 4 4 4-4"/>
+              <rect x="15" y="18" width="18" height="15" rx="2"/>
+              <circle cx="21" cy="23" r="1.5"/>
+              <path d="m16 31 4-4 3 3 5-6 5 6"/>
+            </svg>
           </div>
           <strong id="dropTitle" data-i18n="dropTitle">Officeファイルをここにドロップ</strong>
-          <span class="drop-zone-copy" data-i18n="dropBody">または、端末からファイルを選択してください。</span>
           <button id="choose-button" class="button primary choose-button" type="button" data-i18n="chooseFiles">ファイルを選択</button>
+          <div class="hint supported-hint" data-i18n="supportedHint">.xlsx、.pptx、.docx など（複数選択可）</div>
         </div>
-        <input id="file-picker" type="file" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.pptx,.pptm,.potx,.potm,.ppsx,.ppsm,.docx,.docm,.dotx,.dotm">
       </section>
+      <input id="file-picker" type="file" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.pptx,.pptm,.potx,.potm,.ppsx,.ppsm,.docx,.docm,.dotx,.dotm">
 
-      <div class="hint supported-hint" data-i18n="supportedHint">対応: .xlsx / .pptx / .docx とマクロ・テンプレート系のOffice Open XML形式。ファイルは外部へ送信されません。</div>
-
+      <div id="selection-notice" class="selection-notice" role="status" aria-live="polite"></div>
       <div id="results-ui" class="results-ui" hidden>
-        <div id="selection-notice" class="selection-notice" role="status" aria-live="polite"></div>
         <div class="results-actions">
           <div class="results-selection">
             <p class="results-label" data-i18n="selectionLabel">保存する画像</p>
@@ -710,38 +830,57 @@
               <button id="select-none-images" class="button" type="button" disabled data-i18n="selectNoImages">全画像の選択を解除</button>
             </div>
           </div>
-          <button id="download-button" class="button primary" type="button" disabled data-i18n="downloadZip">選択した画像をZIPで保存</button>
+          <div class="zip-action">
+            <button id="download-button" class="button primary" type="button" disabled aria-describedby="hidden-selection" data-i18n="downloadZip">選択した画像をZIPで保存</button>
+            <p id="hidden-selection" role="status" aria-live="polite" hidden></p>
+          </div>
         </div>
         <div class="results-secondary">
           <details class="filter-details" id="filter-details">
-            <summary data-i18n="filterSettings">絞り込み・並べ替え</summary>
-            <div class="filter-panel" aria-label="Image filters">
-              <label><span data-i18n="searchImages"></span><input id="filter-text" type="search" data-filter="text"></label>
+            <summary><span data-i18n="filterSettings">絞り込み・並べ替え</span><span id="filter-count"></span></summary>
+            <div class="filter-panel">
+              <label class="filter-search">
+                <span data-i18n="searchImages"></span>
+                <span class="search-field">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                  <input id="filter-text" type="search" data-filter="text">
+                </span>
+              </label>
               <label><span data-i18n="documentFilter"></span><select id="filter-document" data-filter="documentId"></select></label>
               <label><span data-i18n="formatFilter"></span><select id="filter-format" data-filter="format"></select></label>
-              <label><span data-i18n="minWidth"></span><input id="filter-width" type="number" min="0" data-filter="minWidth"></label>
-              <label><span data-i18n="minHeight"></span><input id="filter-height" type="number" min="0" data-filter="minHeight"></label>
-              <label><span data-i18n="minBytes"></span><input id="filter-min-bytes" type="number" min="0" data-filter="minBytes"></label>
-              <label><span data-i18n="maxBytes"></span><input id="filter-max-bytes" type="number" min="0" data-filter="maxBytes"></label>
               <label><span data-i18n="sortImages"></span><select id="image-sort"><option value="source" data-i18n="sourceOrder"></option><option value="name" data-i18n="nameOrder"></option><option value="size" data-i18n="sizeOrder"></option><option value="dimensions" data-i18n="dimensionsOrder"></option></select></label>
+              <button id="advanced-toggle" class="button" type="button" aria-expanded="false" aria-controls="advanced-filters">
+                <span><span data-i18n="moreFilters"></span><span id="advanced-count"></span></span>
+              </button>
+            </div>
+            <div class="filter-panel" id="advanced-filters" hidden>
+              <label><span data-i18n="minWidth"></span><input id="filter-width" type="number" min="0" inputmode="numeric" data-filter="minWidth"></label>
+              <label><span data-i18n="minHeight"></span><input id="filter-height" type="number" min="0" inputmode="numeric" data-filter="minHeight"></label>
+              <label><span data-i18n="minBytes"></span><input id="filter-min-bytes" type="number" min="0" inputmode="numeric" data-filter="minBytes"></label>
+              <label><span data-i18n="maxBytes"></span><input id="filter-max-bytes" type="number" min="0" inputmode="numeric" data-filter="maxBytes"></label>
             </div>
             <div class="filter-options">
-              <button id="select-matching" class="button" data-i18n="selectMatching"></button>
-              <button id="clear-matching" class="button" data-i18n="clearMatching"></button>
-              <button id="group-button" class="button" data-i18n="groupIdentical"></button>
+              <p id="filter-summary" role="status"></p>
+              <button id="select-matching" class="button" type="button" data-i18n="selectMatching"></button>
+              <button id="add-matching" class="button" type="button" data-i18n="addMatching"></button>
+              <button id="clear-matching" class="button" type="button" data-i18n="clearMatching"></button>
+              <button id="reset-filters" class="button" type="button" data-i18n="resetFilters"></button>
             </div>
-            <p id="filter-summary" role="status" class="hint"></p>
-            <div id="image-pagination" class="pagination">
-              <button id="previous-page" class="button" data-i18n="previous"></button>
-              <button id="next-page" class="button" data-i18n="next"></button>
+            <div class="duplicate-options">
+              <button id="group-button" class="button" type="button" data-i18n="groupIdentical"></button>
+              <label class="export-option"><input id="unique-export" type="checkbox"> <span data-i18n="uniqueExport"></span></label>
             </div>
-            <label class="export-option"><input id="unique-export" type="checkbox"> <span data-i18n="uniqueExport"></span></label>
             <p class="original-warning" data-i18n="originalWarning"></p>
           </details>
           <div class="results-minor">
             <button id="cancel-work" class="button" type="button" disabled data-i18n="stopWork">処理を中止</button>
             <button id="clear-button" class="button danger" type="button" disabled data-i18n="clearAll">すべてクリア</button>
           </div>
+        </div>
+        <div id="image-pagination" class="pagination">
+          <button id="previous-page" class="button" data-i18n="previous"></button>
+          <span id="page-number" role="status"></span>
+          <button id="next-page" class="button" data-i18n="next"></button>
         </div>
       </div>
       <section id="file-list" class="file-list" aria-live="polite"><div class="empty" data-i18n="noFiles">ファイルはまだ選択されていません。</div></section>
@@ -755,13 +894,12 @@
           <div class="support-item"><span>PowerPoint</span><strong>.pptx .pptm .potx .potm .ppsx .ppsm</strong></div>
           <div class="support-item"><span>Word</span><strong>.docx .docm .dotx .dotm</strong></div>
         </div>
+        <p class="support-note" data-i18n="helpNoteLegacy">旧形式の .xls / .ppt / .doc には対応していません。</p>
       </details>
-
-
     </section>
   </main>
 
-  <footer>Office Image Extractor · MIT License · <span data-i18n="footer">画像の抽出はブラウザー内で完結</span></footer>
+  <footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-office-image-extractor" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -791,37 +929,73 @@
     <div class="dialog-body">
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
-        <li data-i18n="helpStep1">Excel、PowerPoint、Wordファイルを選択するか、画面へドラッグ&ドロップします。</li>
-        <li data-i18n="helpStep2">各ファイルの解析が終わると、見つかった埋め込み画像数が表示されます。</li>
-        <li data-i18n="helpStep3">すべての解析完了後、「抽出画像をZIPで保存」でまとめて保存します。</li>
+        <li><span data-i18n="helpStep1">「ファイルを選択」でExcel、PowerPoint、Wordのファイルを開きます。</span><span class="help-drop" data-i18n="helpDrop">選択欄へのドラッグ＆ドロップも使えます。</span></li>
+        <li data-i18n="helpStep2">最初は全画像が選択されています。「画像を選択」で一覧を開きます。サムネイルを押すと、拡大したまま前後の画像に移って選べます。</li>
+        <li data-i18n="helpFilter">「絞り込み・並べ替え」で「スライド 2」やシート名を検索できます。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。</li>
+        <li data-i18n="helpStep3">読み込み後、選択した画像をZIPで保存します。1枚だけなら、選択に関係なく一覧の「保存」か拡大画面の「元画像を保存」を使えます。</li>
       </ol>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
-      <p data-i18n="helpPrivacyBody">ファイルの読み取り、画像抽出、ZIP作成はすべてブラウザー内で行います。このアプリからファイル内容を外部へ送信しません。</p>
+      <p data-i18n="helpPrivacyBody">ファイルの読み取りからZIPの作成まで、すべてブラウザー内で行います。ファイルを外部に送信しません。保存したHTMLはオフラインでも使えます。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul>
         <li data-i18n="helpNoteLegacy">旧形式の .xls / .ppt / .doc には対応していません。</li>
         <li data-i18n="helpNoteEncrypted">パスワード保護されたファイル、破損したファイルは読み込めない場合があります。</li>
-        <li data-i18n="helpNoteLinked">外部リンク参照の画像ではなく、Officeファイル内に埋め込まれた画像だけを抽出します。</li>
+        <li data-i18n="helpNoteLinked">文書内に埋め込まれた画像だけを抽出します。音声、動画、外部リンクの画像は対象外です。</li>
         <li data-i18n="helpNoteDuplicates"></li>
         <li data-i18n="helpNoteMemory">大きい文書や大量のファイルでは多くのメモリを使用します。処理できない場合は、文書の数やサイズを減らしてください。</li>
         <li data-i18n="helpNoteFormats">EMF、WMF、SVG、TIFFなども元形式のまま抽出します。表示可否はOSやアプリに依存します。</li>
       </ul>
-      <p class="dialog-note" data-i18n="helpOffline">配布HTMLには必要な処理コードを内包しており、実行時のネットワーク通信は不要です。</p>
       <p class="original-warning" data-i18n="originalWarning"></p>
       <p data-i18n="resourceHelp"></p>
-<details class="license-notices">
+      <details class="build-info-details">
+        <summary>
+          <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="buildInfo">アプリ情報</span>
+          <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <dl class="about-list">
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+          <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+          <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="buildDate">—</dd></div>
+          <div class="about-row"><dt data-i18n="dependencies">ライブラリ数</dt><dd id="buildDeps">—</dd></div>
+        </dl>
+        <details class="license-details">
+          <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+          <pre id="appLicenseText">MIT License
+
+Copyright (c) 2026 Tomohisa Takagi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+        <details class="license-notices">
             <summary data-i18n="thirdPartyLicenses">第三者ライセンス</summary>
 
             <section>
                 <h2>JSZip v3.10.1</h2>
                 <p>
-                    Copyright (c) 2009–2016 Stuart Knightley, David Duponchel,
+                    Copyright (c) 2009-2016 Stuart Knightley, David Duponchel,
                     Franz Buchinger, and António Afonso.
                 </p>
                 <p>Licensed under the MIT License.</p>
                 <pre>MIT License
 
-Copyright (c) 2009–2016 Stuart Knightley, David Duponchel,
+Copyright (c) 2009-2016 Stuart Knightley, David Duponchel,
 Franz Buchinger, and António Afonso
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -849,12 +1023,12 @@ SOFTWARE.</pre>
                     Included through JSZip for DEFLATE compression and decompression support.
                 </p>
                 <p>
-                    Copyright (c) 2014-2017 Vitaly Puzrin and Andrey Tupitsin
+                    Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
                 </p>
                 <p>Licensed under the MIT License.</p>
-                <pre>MIT License
+                <pre>(The MIT License)
 
-Copyright (c) 2014-2017 Vitaly Puzrin and Andrey Tupitsin
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -863,22 +1037,23 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre>
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
             </section>
 
             <section>
                 <h2>zlib</h2>
                 <p>pako includes code derived from zlib.</p>
-                <pre>Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler
+                <pre>(C) 1995-2013 Jean-loup Gailly and Mark Adler
+(C) 2014-2017 Vitaly Puzrin and Andrey Tupitsin
 
 This software is provided 'as-is', without any express or implied
 warranty. In no event will the authors be held liable for any damages
@@ -889,15 +1064,81 @@ including commercial applications, and to alter it and redistribute it
 freely, subject to the following restrictions:
 
 1. The origin of this software must not be misrepresented; you must not
-   claim that you wrote the original software. If you use this software
-   in a product, an acknowledgment in the product documentation would be
-   appreciated but is not required.
-
+  claim that you wrote the original software. If you use this software
+  in a product, an acknowledgment in the product documentation would be
+  appreciated but is not required.
 2. Altered source versions must be plainly marked as such, and must not be
-   misrepresented as being the original software.
-
+  misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.</pre>
             </section>
+            <section>
+                <h2>immediate 3.0.6</h2>
+                <p>Bundled in JSZip 3.10.1.</p>
+                <pre>MIT License
+
+Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </section>
+
+            <section>
+                <h2>lie 3.3.0</h2>
+                <p>Bundled in JSZip 3.10.1.</p>
+                <pre>MIT License
+
+Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </section>
+
+            <section>
+                <h2>setimmediate 1.0.5</h2>
+                <p>Bundled in JSZip 3.10.1.</p>
+                <pre>MIT License
+
+Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+            </section>
+
         <section><h2>sax 1.6.1</h2><pre># Blue Oak Model License
 
 Version 1.0.0
@@ -953,21 +1194,43 @@ No contributor can revoke this license.
 without any warranty or condition, and no contributor
 will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
-</pre></section></details>
-      <details class="build-info-details">
-        <summary data-i18n="buildInfo">ビルド情報</summary>
-        <div class="build-info-grid">
-          <div class="build-info-item"><span data-i18n="appVersion">アプリバージョン</span><strong id="buildVersion">1.1.1</strong></div>
-          <div class="build-info-item"><span data-i18n="builtAt">生成日時</span><strong id="buildDate">-</strong></div>
-          <div class="build-info-item"><span data-i18n="dependencies">内包依存数</span><strong id="buildDeps">1</strong></div>
-        </div>
+</pre></section>
+        </details>
       </details>
     </div>
   </dialog>
 
   <dialog id="previewDialog" aria-labelledby="previewTitle">
-    <div class="dialog-header"><h2 id="previewTitle" data-i18n="previewTitle">元画像のプレビュー</h2><button id="closePreview" class="button" type="button" data-i18n="close">閉じる</button></div>
-    <div class="dialog-body"><p id="previewMeta" class="preview-meta"></p><img id="previewImage" alt=""><p id="previewStatus" role="status"></p><p class="original-warning" data-i18n="originalWarning"></p></div>
+    <div class="preview-header">
+      <h2 id="previewTitle" data-i18n="previewTitle">元画像のプレビュー</h2>
+      <div class="preview-nav">
+        <button type="button" id="previewPrevious" data-i18n-aria-label="previewPrevious" aria-keyshortcuts="ArrowLeft">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+          <span data-i18n="previous">前へ</span>
+        </button>
+        <span aria-live="polite" aria-atomic="true"><span id="previewPosition"></span><span id="previewCurrentName" class="sr-only"></span></span>
+        <button type="button" id="previewNext" data-i18n-aria-label="previewNext" aria-keyshortcuts="ArrowRight">
+          <span data-i18n="next">次へ</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <button id="closePreview" type="button" data-i18n-aria-label="close" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="previewStage" class="preview-stage" tabindex="-1">
+      <img id="previewImage" alt="" hidden>
+      <p id="previewStatus" role="status"></p>
+    </div>
+    <div id="previewInfo" class="preview-info" tabindex="0">
+      <p id="previewSaveStatus" role="status"></p>
+      <p id="previewMeta"></p>
+      <p class="preview-warning" data-i18n="previewWarning"></p>
+    </div>
+    <div class="preview-actions">
+      <label><input type="checkbox" id="previewSelected"><span id="previewSelectionText"></span></label>
+      <button id="previewSave" class="button primary" type="button" data-i18n="previewSave">元画像を保存</button>
+    </div>
   </dialog>
   <!-- ZIP reader/writer dependency -->
   <script>
@@ -1052,9 +1315,19 @@ software or this license, under any kind of legal claim.***
       const jobs = new window.OfficeJobs([window.StandaloneAssets.text("jszip", "main"), window.StandaloneAssets.text("sax", "main"), window.StandaloneAssets.text("office", "worker")].join("\n;\n"));
       const { previewEligible, PreviewCache } = window.OfficeView;
       const thumbnailCache = new PreviewCache();
-      const filterState = { text: "", documentId: "", format: "", minWidth: 0, minHeight: 0, minBytes: 0, maxBytes: 0 };
-      let imageSort = "source", imagePage = 0, duplicateGroups = [], grouping = false, isGrouping = false;
-      let previewEpoch = 0, previewLoading = false, previewUrl = null, previewReturn = null;
+      const thumbnailFailures = new WeakMap();
+      const ORIGINAL_IMAGE_LIMIT = 512 * 1024 * 1024; // Must match office-worker.js limits.image.
+      const filterDefaults = { text: "", documentId: "", format: "", minWidth: 0, minHeight: 0, minBytes: 0, maxBytes: 0 };
+      const filterState = { ...filterDefaults };
+      const filterFields = [
+        ["filter-text", "text"], ["filter-document", "documentId"], ["filter-format", "format"],
+        ["filter-width", "minWidth"], ["filter-height", "minHeight"],
+        ["filter-min-bytes", "minBytes"], ["filter-max-bytes", "maxBytes"]
+      ];
+      let imageSort = "source", imagePage = 0, grouping = false, isGrouping = false;
+      const duplicateGroups = new Map();
+      let previewEpoch = 0, previewLoading = false, previewUrl = null, previewSession = null;
+      let previewsPaused = false;
       const APP_CONFIG = window.AppBuild.config;
       const BUILD_MANIFEST = window.AppBuild.manifest;
       const SUPPORTED_FILE_PATTERN =
@@ -1093,27 +1366,31 @@ software or this license, under any kind of legal claim.***
           dropMoreTitle: "Officeファイルを追加",
           vectorImage: "ベクター画像",
           unknownDimensions: "寸法不明",
-          searchImages: "検索（名前・使用箇所）",
+          searchImages: "画像名・使用箇所を検索",
+          searchExample: "スライド 2、ヘッダーなど",
           documentFilter: "文書",
           formatFilter: "形式",
-          minWidth: "幅 ≥ px",
-          minHeight: "高さ ≥ px",
-          minBytes: "容量 ≥ B",
-          maxBytes: "容量 ≤ B",
+          moreFilters: "詳細条件",
+          resetFilters: "条件をクリア",
+          minWidth: "最小幅 (px)",
+          minHeight: "最小高さ (px)",
+          minBytes: "最小容量 (B)",
+          maxBytes: "最大容量 (B)",
           sortImages: "並べ替え",
           sourceOrder: "元の順序",
           nameOrder: "名前",
           sizeOrder: "容量の大きい順",
           dimensionsOrder: "寸法の大きい順",
-          selectMatching: "該当画像を選択",
+          selectMatching: "該当画像だけを選択",
+          addMatching: "選択に追加",
           clearMatching: "該当画像を解除",
           groupIdentical: "同一画像をまとめる",
           ungroup: "まとめ表示を解除",
           grouping: "同一画像を確認中…",
           allDocuments: "すべての文書",
           allFormats: "すべての形式",
-          matches: "件が該当",
-          hiddenSelected: "件は絞り込みで非表示のまま選択中",
+          matches: "{count}枚が該当",
+          hiddenSelected: "条件外の{count}枚も保存対象です",
           previous: "前へ",
           next: "次へ",
           uniqueExport: "同一バイトの画像は1枚だけ保存（出典対応表JSONを同梱）",
@@ -1121,13 +1398,25 @@ software or this license, under any kind of legal claim.***
           groupSources: "すべての出典・個別選択",
 
           previewTitle: "元画像のプレビュー",
-          previewUnavailable: "プレビュー非対応・原本保存可",
+          previewPrevious: "前の画像",
+          previewNext: "次の画像",
+          previewSelect: "ZIPに含める",
+          previewSelectCopy: "この1枚をZIPに含める",
+          previewSave: "元画像を保存",
+          previewSaving: "保存を準備中…",
+          previewWarning: "Officeでトリミングした範囲の外側も含まれることがあります。",
+          previewUnavailable: "プレビューなし",
           previewLoading: "プレビューを準備中…",
-          previewError: "表示できません。原本保存は利用できます。",
+          previewError: "プレビューできませんが、元画像は保存できます。",
           originalWarning: "抽出するのは元画像です。Officeでトリミングした範囲の外側も含まれる場合があります。スライド・ページの見た目や図形・グラフを再現する機能ではありません。",
           unknownUsage: "参照未検出／不明",
           slideUsage: "スライド",
+          slideMasterDetail: "スライドマスター",
+          slideLayoutDetail: "レイアウト",
+          notesSlideDetail: "ノート",
+          notesMasterDetail: "ノートマスター",
           sheetUsage: "シート",
+          hiddenSheet: "（非表示）",
           bodyUsage: "本文・セクション",
           headerUsage: "ヘッダー",
           footerUsage: "フッター",
@@ -1139,21 +1428,18 @@ software or this license, under any kind of legal claim.***
           metadataWarning: "使用箇所の一部を確認できません。画像の原本保存は利用できます。",
 
           stopWork: "処理を中止",
-          brandMeta: "単一HTML・ローカル処理",
+          brandMeta: "埋め込み画像を元の形式で抽出",
           helpTitle: "使い方と注意事項",
           close: "閉じる",
-          introTitle: "Officeファイルから画像をまとめて抽出",
-          lead: "Excel、PowerPoint、Wordに埋め込まれた元画像を、ブラウザー内だけで取り出してZIPにまとめます。",
+          lead: "Excel、PowerPoint、Wordの画像を1枚ずつ、またはZIPにまとめて保存できます。",
           localBadge: "完全ローカル処理",
-          workspaceTitle: "画像抽出",
-          workspaceBody: "Officeファイルを選択すると、埋め込み画像を自動で検出します。",
+          workspaceTitle: "抽出結果",
           files: "ファイル",
           images: "画像",
           errors: "エラー",
           dropTitle: "Officeファイルをここにドロップ",
-          dropBody: "または、端末からファイルを選択してください。",
           chooseFiles: "ファイルを選択",
-          supportedHint: "対応: .xlsx / .pptx / .docx とマクロ・テンプレート系のOffice Open XML形式。ファイルは外部へ送信されません。",
+          supportedHint: ".xlsx、.pptx、.docx など（複数選択可）",
           downloadZip: "選択した画像をZIPで保存",
           showImages: "画像を選択",
           hideImages: "画像一覧を閉じる",
@@ -1165,7 +1451,7 @@ software or this license, under any kind of legal claim.***
           checkingFiles: "{count}件の追加を確認中…",
           duplicateCheckFailed: "重複を確認できなかったため、このファイルも読み込みます。",
           selectNone: "選択を解除",
-          selectedImages: "{selected} / {total}個の画像を選択中",
+          selectedImages: "{selected} / {total}枚を選択中",
           skippedMedia: "画像以外のメディア {count}件をスキップしました。",
           downloadImage: "保存",
           downloadImageLabel: "{name} を元形式で保存",
@@ -1175,35 +1461,37 @@ software or this license, under any kind of legal claim.***
           noFiles: "ファイルはまだ選択されていません。",
           supportedDetails: "対応形式と制限",
           thirdPartyLicenses: "第三者ライセンス",
-          buildInfo: "ビルド情報",
-          appVersion: "アプリバージョン",
+          buildInfo: "アプリ情報",
+          appVersion: "バージョン",
+          appLicense: "ライセンス",
+          licenseTextTitle: "ライセンス全文",
           builtAt: "生成日時",
-          dependencies: "内包依存数",
+          dependencies: "ライブラリ数",
           confirmTitle: "確認",
           confirmClearMessage: "選択したOfficeファイルと解析結果をすべてクリアしますか？",
           confirmClearAction: "クリアする",
           cancel: "キャンセル",
-          footer: "画像の抽出はブラウザー内で完結",
           helpBasicsTitle: "基本操作",
-          helpStep1: "Excel、PowerPoint、Wordファイルを選択するか、画面へドラッグ&ドロップします。",
-          helpStep2: "解析後、全画像の選択・解除で文書をまたいでまとめて選べます。「画像を選択」では文書ごと・画像ごとに調整できます。追加した文書の画像は最初はすべて選択され、音声や動画は除外されます。",
-          helpStep3: "すべての解析完了後、選択した画像をZIPでまとめて保存できます。各画像の「保存」では選択状態に関係なく元画像を1枚保存します。",
+          helpStep1: "「ファイルを選択」でExcel、PowerPoint、Wordのファイルを開きます。",
+          helpDrop: "選択欄へのドラッグ＆ドロップも使えます。",
+          helpStep2: "最初は全画像が選択されています。「画像を選択」で一覧を開きます。サムネイルを押すと、拡大したまま前後の画像に移って選べます。",
+          helpFilter: "「絞り込み・並べ替え」で「スライド 2」やシート名を検索できます。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。",
+          helpStep3: "読み込み後、選択した画像をZIPで保存します。1枚だけなら、選択に関係なく一覧の「保存」か拡大画面の「元画像を保存」を使えます。",
           helpPrivacyTitle: "プライバシー",
-          helpPrivacyBody: "ファイルの読み取り、画像抽出、ZIP作成はすべてブラウザー内で行います。このアプリからファイル内容を外部へ送信しません。",
+          helpPrivacyBody: "ファイルの読み取りからZIPの作成まで、すべてブラウザー内で行います。ファイルを外部に送信しません。保存したHTMLはオフラインでも使えます。",
           helpNotesTitle: "注意事項",
           helpNoteLegacy: "旧形式の .xls / .ppt / .doc には対応していません。",
           helpNoteEncrypted: "パスワード保護されたファイル、破損したファイルは読み込めない場合があります。",
           helpNoteDuplicates: "名前・サイズ・更新日時が同じファイルは、内容も完全に同じと確認できた場合のみ重複として除外します。確認できなかった場合は警告を表示し、そのファイルも読み込みます。",
           helpNoteMemory: "大きい文書や大量のファイルでは多くのメモリを使用します。処理できない場合は、文書の数やサイズを減らしてください。",
-          helpNoteLinked: "外部リンク参照の画像ではなく、Officeファイル内に埋め込まれた画像だけを抽出します。",
+          helpNoteLinked: "文書内に埋め込まれた画像だけを抽出します。音声、動画、外部リンクの画像は対象外です。",
           helpNoteFormats: "EMF、WMF、SVG、TIFFなども元形式のまま抽出します。表示可否はOSやアプリに依存します。",
-          helpOffline: "配布HTMLには必要な処理コードを内包しており、実行時のネットワーク通信は不要です。",
           queued: "処理待ち…",
           reading: "Officeファイルを読み込み中…",
           searching: "埋め込み画像を検索中…",
           noImages: "埋め込み画像は見つかりませんでした",
-          imageFoundOne: "1個の画像を検出",
-          imageFoundMany: "{count}個の画像を検出",
+          imageFoundOne: "画像を1枚検出",
+          imageFoundMany: "画像を{count}枚検出",
           readError: "読み込めませんでした。暗号化、破損、未対応形式の可能性があります。",
           removeFile: "{name} を削除",
           remove: "削除",
@@ -1237,27 +1525,31 @@ software or this license, under any kind of legal claim.***
           dropMoreTitle: "Add more Office files",
           vectorImage: "Vector image",
           unknownDimensions: "Dimensions unavailable",
-          searchImages: "Search name / usage",
+          searchImages: "Search by name or location",
+          searchExample: "Slide 2, Header…",
           documentFilter: "Document",
           formatFilter: "Format",
-          minWidth: "Width ≥ px",
-          minHeight: "Height ≥ px",
-          minBytes: "Size ≥ B",
-          maxBytes: "Size ≤ B",
+          moreFilters: "More filters",
+          resetFilters: "Clear filters",
+          minWidth: "Min width (px)",
+          minHeight: "Min height (px)",
+          minBytes: "Min size (B)",
+          maxBytes: "Max size (B)",
           sortImages: "Sort",
           sourceOrder: "Source order",
           nameOrder: "Name",
-          sizeOrder: "Largest bytes first",
-          dimensionsOrder: "Largest dimensions first",
-          selectMatching: "Select matching images",
-          clearMatching: "Clear matching selection",
+          sizeOrder: "Size ↓",
+          dimensionsOrder: "Pixels ↓",
+          selectMatching: "Select matches only",
+          addMatching: "Add matches",
+          clearMatching: "Deselect matches",
           groupIdentical: "Group identical images",
           ungroup: "Ungroup images",
           grouping: "Checking identical images…",
           allDocuments: "All documents",
           allFormats: "All formats",
-          matches: "matching images",
-          hiddenSelected: "selected images hidden by filters",
+          matches: { one: "{count} matching image", other: "{count} matching images" },
+          hiddenSelected: { one: "{count} selected image hidden by filters", other: "{count} selected images hidden by filters" },
           previous: "Previous",
           next: "Next",
           uniqueExport: "Save one copy of byte-identical images (include JSON provenance manifest)",
@@ -1265,13 +1557,25 @@ software or this license, under any kind of legal claim.***
           groupSources: "All sources / individual selection",
 
           previewTitle: "Original image preview",
-          previewUnavailable: "No preview; original available",
+          previewPrevious: "Previous image",
+          previewNext: "Next image",
+          previewSelect: "Include in ZIP",
+          previewSelectCopy: "Include this copy in ZIP",
+          previewSave: "Save original",
+          previewSaving: "Preparing download…",
+          previewWarning: "The original may include areas cropped out in Office.",
+          previewUnavailable: "No preview",
           previewLoading: "Preparing preview…",
           previewError: "Cannot preview. You can still save the original.",
           originalWarning: "These are original embedded images. They may include areas cropped out in Office. This does not reproduce slide/page appearance, shapes or charts.",
           unknownUsage: "Reference not detected / unknown",
           slideUsage: "Slide",
+          slideMasterDetail: "Slide master",
+          slideLayoutDetail: "Slide layout",
+          notesSlideDetail: "Notes",
+          notesMasterDetail: "Notes master",
           sheetUsage: "Sheet",
+          hiddenSheet: " (hidden)",
           bodyUsage: "Body · section",
           headerUsage: "Header",
           footerUsage: "Footer",
@@ -1283,34 +1587,31 @@ software or this license, under any kind of legal claim.***
           metadataWarning: "Some usage information could not be verified. Original images can still be saved.",
 
           stopWork: "Cancel processing",
-          brandMeta: "Single file · Local-first",
+          brandMeta: "Extract images in their original format",
           helpTitle: "How to use & notes",
           close: "Close",
-          introTitle: "Extract images from Office files",
-          lead: "Recover original embedded images from Excel, PowerPoint, and Word entirely in your browser, then save them together as a ZIP.",
+          lead: "Save images from Excel, PowerPoint, and Word individually or as a ZIP.",
           localBadge: "Fully local processing",
-          workspaceTitle: "Image extraction",
-          workspaceBody: "Choose Office files and embedded images are detected automatically.",
-          files: "Files",
-          images: "Images",
-          errors: "Errors",
+          workspaceTitle: "Results",
+          files: { one: "file", other: "files" },
+          images: { one: "image", other: "images" },
+          errors: { one: "error", other: "errors" },
           dropTitle: "Drop Office files here",
-          dropBody: "Or choose files from your device.",
           chooseFiles: "Choose files",
-          supportedHint: "Supports .xlsx / .pptx / .docx plus macro and template variants of Office Open XML. Files never leave your browser.",
+          supportedHint: ".xlsx, .pptx, .docx and more",
           downloadZip: "Download selected images (.zip)",
           showImages: "Select images",
           hideImages: "Hide image list",
           selectAll: "Select all",
           batchSelection: "Image selection across all documents",
           selectAllImages: "Select all images",
-          selectNoImages: "Select none across documents",
+          selectNoImages: "Deselect all images",
           checkingDuplicates: "Checking for duplicate files…",
           checkingFiles: "Checking {count} pending file(s)…",
           duplicateCheckFailed: "Duplicate check failed; this file is also being inspected.",
           selectNone: "Select none",
-          selectedImages: "{selected} / {total} images selected",
-          skippedMedia: "Skipped {count} non-image media entries.",
+          selectedImages: { one: "{selected} / {total} image selected", other: "{selected} / {total} images selected" },
+          skippedMedia: { one: "Skipped 1 non-image media item.", other: "Skipped {count} non-image media items." },
           downloadImage: "Save",
           downloadImageLabel: "Save {name} in its original format",
           imageDownloaded: "Image download started",
@@ -1319,29 +1620,31 @@ software or this license, under any kind of legal claim.***
           noFiles: "No files selected yet.",
           supportedDetails: "Supported formats & limitations",
           thirdPartyLicenses: "Third-party licenses",
-          buildInfo: "Build information",
-          appVersion: "App version",
+          buildInfo: "About this app",
+          appVersion: "Version",
+          appLicense: "License",
+          licenseTextTitle: "Full license text",
           builtAt: "Built at",
-          dependencies: "Embedded dependencies",
+          dependencies: "Libraries",
           confirmTitle: "Confirm",
           confirmClearMessage: "Clear all selected Office files and inspection results?",
           confirmClearAction: "Clear",
           cancel: "Cancel",
-          footer: "Image extraction stays in the browser",
           helpBasicsTitle: "Basics",
-          helpStep1: "Choose Excel, PowerPoint, or Word files, or drag and drop them onto the page.",
-          helpStep2: "After inspection, use the all-image controls to select or clear images across every document. Open Select images for per-document and individual choices. Newly added images start selected; audio and video are skipped.",
-          helpStep3: "When every file has finished, download the selected images as a ZIP. Each image also has a Save button for its original file, regardless of selection.",
+          helpStep1: "Choose one or more Excel, PowerPoint, or Word files.",
+          helpDrop: " You can also drag and drop them into the file area.",
+          helpStep2: "All images start selected. Open Select images, then click a thumbnail to browse enlarged images and choose which to include in the ZIP.",
+          helpFilter: "Search for “Slide 2” or a sheet name under Filter & sort. Filtering keeps your selection. Choose Select matches only to replace it.",
+          helpStep3: "When processing finishes, download the selection as a ZIP. To save one image, even if unchecked, use Save in the list or Save original in the preview.",
           helpPrivacyTitle: "Privacy",
-          helpPrivacyBody: "File reading, image extraction, and ZIP creation all happen in your browser. This app does not send file contents outside the page.",
+          helpPrivacyBody: "Your browser reads the files, extracts the images, and creates the ZIP. This app does not send your files anywhere. A saved copy of this app works offline.",
           helpNotesTitle: "Notes",
           helpNoteLegacy: "Legacy .xls / .ppt / .doc files are not supported.",
           helpNoteEncrypted: "Password-protected or corrupted files may not be readable.",
           helpNoteDuplicates: "Files with the same name, size, and modification time are skipped only after exact byte equality is verified. Failed checks show a warning and keep the file for inspection.",
           helpNoteMemory: "Large documents or batches can use substantial memory. If processing fails, use fewer or smaller documents.",
-          helpNoteLinked: "Only images embedded in the Office package are extracted; externally linked images are not included.",
+          helpNoteLinked: "Only embedded images are extracted. Audio, video and externally linked images are excluded.",
           helpNoteFormats: "Formats such as EMF, WMF, SVG, and TIFF are extracted unchanged. Preview support depends on your OS and applications.",
-          helpOffline: "The distributable HTML contains the required processing code and does not need runtime network access.",
           queued: "Waiting…",
           reading: "Reading Office package…",
           searching: "Searching for embedded images…",
@@ -1387,6 +1690,13 @@ software or this license, under any kind of legal claim.***
       const selectNoImages = $("#select-none-images");
       const languageButton = $("#languageButton");
       const helpDialog = $("#helpDialog");
+      const previewDialog = $("#previewDialog");
+      const previewImage = $("#previewImage");
+      const previewPrevious = $("#previewPrevious");
+      const previewNext = $("#previewNext");
+      const previewSelected = $("#previewSelected");
+      const previewSave = $("#previewSave");
+      const previewSaveStatus = $("#previewSaveStatus");
       const toast = $("#toast");
 
       const AppConfirm = (() => {
@@ -1449,6 +1759,11 @@ software or this license, under any kind of legal claim.***
         return translations[language]?.[key] ?? translations.en[key] ?? key;
       }
 
+      function translateCount(key, count) {
+        const label = translate(key);
+        return typeof label === "string" ? label : label[count === 1 ? "one" : "other"];
+      }
+
       function format(template, values = {}) {
         return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? `{${key}}`);
       }
@@ -1504,7 +1819,21 @@ software or this license, under any kind of legal claim.***
 
       function formatBytes(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GiB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MiB" : n >= 1024 ? (n / 1024).toFixed(1) + " KiB" : n + " B"; }
       function imageDimensions(image) { return image.mime === "image/svg+xml" ? translate("vectorImage") : image.width && image.height ? `${image.width} × ${image.height} px` : translate("unknownDimensions"); }
-      function usageText(image) { return image.usages?.length ? image.usages.map(u => `${translate(u.kind + "Usage")} ${u.label || u.order || ""}${u.detail && !["drawing", "vmlDrawing"].includes(u.detail) ? " (" + u.detail + ")" : ""}`).join(" · ") : translate("unknownUsage"); }
+      function usageLabel(usage, locale) {
+        const labels = translations[locale];
+        if (!usage) return labels.unknownUsage;
+        const { kind, label, order, detail } = usage;
+        const hidden = kind === "sheet" && usage.hidden === true ? labels.hiddenSheet : "";
+        const source = labels[detail + "Detail"];
+        const extra = source ? " (" + source + ")" : "";
+        return (labels[kind + "Usage"] + " " + (label || order || "")).trimEnd() + hidden + extra;
+      }
+      function usageText(image) {
+        return image.usages?.length ? image.usages.map(u => usageLabel(u, language)).join(" · ") : translate("unknownUsage");
+      }
+      function usageAliases(usage) {
+        return [usageLabel(usage, "ja"), usageLabel(usage, "en")];
+      }
       function errorText(code) { return translate("error" + (translations.en["error" + code] ? code : "UNKNOWN")); }
       function statusText(record) {
         if (record.error) return errorText(record.errorCode);
@@ -1541,27 +1870,123 @@ software or this license, under any kind of legal claim.***
         return parts.join(" ");
       }
 
-      function matchingImages() { return window.OfficeView.visibleOccurrences(records.flatMap(r => r.images || []), filterState, imageSort); }
-      function groupMembers(image) { const ids = duplicateGroups.find(g => g.includes(image.id)); return ids ? ids.map(id => occurrence(id)?.image).filter(Boolean) : [image]; }
-      function groupLabel(image) { const members = groupMembers(image); return members.length > 1 ? `${members.filter(i => i.selected).length}/${members.length} ${translate("copies")}` : ""; }
-      function groupDetails(image) { const members = grouping ? groupMembers(image) : []; return members.length > 1 ? `<details><summary>${escapeHtml(translate("groupSources"))}</summary>${members.map(i => `<label class="image-usage"><input type="checkbox" data-member-id="${i.id}" data-focus-key="member-${i.id}" ${i.selected ? "checked" : ""}> ${escapeHtml(i.documentName + " / " + i.name + " · " + usageText(i))}</label>`).join("")}</details>` : ""; }
+      function matchingImages() { return window.OfficeView.visibleOccurrences(records.flatMap(r => r.images || []), filterState, imageSort, usageAliases); }
+      function clearGroups() {
+        grouping = false;
+        duplicateGroups.clear();
+      }
+
+      function indexGroups(groups) {
+        // All rows in a group share the same occurrence references, including filtered-out rows.
+        const byId = new Map();
+        for (const record of records) {
+          for (const image of record.images || []) byId.set(image.id, image);
+        }
+        duplicateGroups.clear();
+        for (const ids of groups) {
+          if (ids.length < 2) continue;
+          const members = ids.map(id => byId.get(id)).filter(Boolean);
+          for (const image of members) duplicateGroups.set(image.id, members);
+        }
+      }
+
+      function groupMembers(image) {
+        return duplicateGroups.get(image.id) || [image];
+      }
+
+      function groupLabel(image) {
+        const members = duplicateGroups.get(image.id);
+        return members ? `${members.filter(i => i.selected).length}/${members.length} ${translate("copies")}` : "";
+      }
+
+      function groupDetails(image) {
+        const members = duplicateGroups.get(image.id);
+        if (!members) return "";
+        return `<details data-sources-id="${members[0].id}">
+          <summary data-focus-key="sources-${members[0].id}">${escapeHtml(translate("groupSources"))}</summary>
+          ${members.map(i => `<label class="image-usage">
+            <input type="checkbox" data-member-id="${i.id}" data-focus-key="member-${i.id}" ${isExporting() ? "disabled" : ""} ${i.selected ? "checked" : ""}>
+            ${escapeHtml(i.documentName + " / " + i.name + " · " + usageText(i))}
+          </label>`).join("")}
+        </details>`;
+      }
+
+      function showAdvancedFilters(open) {
+        $("#advanced-filters").hidden = !open;
+        $("#advanced-toggle").setAttribute("aria-expanded", String(open));
+      }
+
+      function resetFilters() {
+        Object.assign(filterState, filterDefaults);
+        for (const [id] of filterFields) $("#" + id).value = "";
+        imagePage = 0;
+      }
+
+      // Navigation uses the same representatives and order as the list, before pagination.
+      function shownImages(matching = matchingImages()) {
+        if (!grouping) return matching;
+        const seen = new Set();
+        return matching.filter(image => {
+          const key = groupMembers(image)[0].id;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+
+      function reconcileFilters(formats) {
+        if (!records.length) {
+          resetFilters();
+          showAdvancedFilters(false);
+          imageSort = "source";
+          $("#image-sort").value = imageSort;
+          $("#unique-export").checked = false;
+          $("#filter-details").open = false;
+          return;
+        }
+        // Never keep a hidden filter after its document or last matching format disappears.
+        if (filterState.documentId && !records.some(r => String(r.id) === filterState.documentId)) {
+          filterState.documentId = "";
+          imagePage = 0;
+        }
+        if (filterState.format && !formats.has(filterState.format)) {
+          filterState.format = "";
+          imagePage = 0;
+        }
+      }
 
       function render() {
+        const formats = new Set(records.flatMap(r => r.images || []).map(i => i.name.split(".").pop().toLowerCase()));
+        reconcileFilters(formats);
         const focusedKey = fileList.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
-        const matching = matchingImages(), shown = [], seenGroups = new Set();
-        for (const image of matching) { const key = grouping ? groupMembers(image)[0]?.id || image.id : image.id; if (!seenGroups.has(key)) { shown.push(image); seenGroups.add(key); } }
+        const matching = matchingImages(), shown = shownImages(matching);
+        if (previewDialog.open && previewSession) syncPreview(shown);
         imagePage = Math.min(imagePage, Math.max(0, Math.ceil(shown.length / 100) - 1));
         const pageIds = new Set(shown.slice(imagePage * 100, (imagePage + 1) * 100).map(i => i.id));
+        // Count occurrences, not displayed groups or rows on the current page.
         const matchingIds = new Set(matching.map(i => i.id));
-        const hiddenSelected = records.flatMap(r => r.images || []).filter(i => i.selected && !matchingIds.has(i.id)).length;
-        $("#filter-summary").textContent = `${matching.length} ${translate("matches")} · ${hiddenSelected} ${translate("hiddenSelected")} · ${imagePage + 1}/${Math.max(1, Math.ceil(shown.length / 100))}`;
+        const hiddenSelected = records.reduce((count, record) => count +
+          (record.images || []).filter(i => i.selected && !matchingIds.has(i.id)).length, 0);
+        const hiddenNotice = $("#hidden-selection");
+        hiddenNotice.hidden = hiddenSelected === 0;
+        hiddenNotice.textContent = hiddenSelected ? format(translateCount("hiddenSelected", hiddenSelected), { count: formatNumber(hiddenSelected) }) : "";
+        $("#filter-summary").textContent = format(translateCount("matches", matching.length), { count: formatNumber(matching.length) });
+        const active = Object.values(filterState).filter(value => typeof value === "number" ? value > 0 : value.trim());
+        const advancedCount = active.filter(value => typeof value === "number").length;
+        $("#filter-count").textContent = active.length ? " (" + active.length + ")" : "";
+        $("#advanced-count").textContent = advancedCount ? " (" + advancedCount + ")" : "";
         $("#image-pagination").hidden = shown.length <= 100;
+        $("#page-number").textContent = (imagePage + 1) + " / " + Math.max(1, Math.ceil(shown.length / 100));
         $("#previous-page").disabled = imagePage === 0; $("#next-page").disabled = (imagePage + 1) * 100 >= shown.length;
         $("#filter-document").innerHTML = `<option value="">${escapeHtml(translate("allDocuments"))}</option>` + records.map(r => `<option value="${r.id}">${escapeHtml(r.file.name)}</option>`).join(""); $("#filter-document").value = filterState.documentId;
-        $("#filter-format").innerHTML = `<option value="">${escapeHtml(translate("allFormats"))}</option>` + [...new Set(records.flatMap(r => r.images || []).map(i => i.name.split(".").pop().toLowerCase()))].sort().map(ext => `<option value="${escapeHtml(ext)}">${escapeHtml(ext.toUpperCase())}</option>`).join(""); $("#filter-format").value = filterState.format;
+        $("#filter-format").innerHTML = `<option value="">${escapeHtml(translate("allFormats"))}</option>` + [...formats].sort().map(ext => `<option value="${escapeHtml(ext)}">${escapeHtml(ext.toUpperCase())}</option>`).join(""); $("#filter-format").value = filterState.format;
         $("#group-button").textContent = translate(isGrouping ? "grouping" : grouping ? "ungroup" : "groupIdentical");
         $("#group-button").disabled = isExporting() || hasPendingInspections() || !records.some(r => r.images?.length);
-        for (const id of ["#select-matching", "#clear-matching", "#unique-export"]) $(id).disabled = isExporting() || hasPendingInspections();
+        $("#reset-filters").disabled = !filterFields.some(([id]) => $("#" + id).value);
+        $("#unique-export").disabled = isExporting() || hasPendingInspections();
+        for (const id of ["#select-matching", "#add-matching", "#clear-matching"]) {
+          $(id).disabled = isExporting() || hasPendingInspections() || !matching.length;
+        }
         const imageCount = records.reduce((total, record) => total + (record.images?.length || 0), 0);
         const selectedCount = records.reduce((total, record) => total + selectedImageCount(record), 0);
         const exporting = isExporting();
@@ -1571,13 +1996,16 @@ software or this license, under any kind of legal claim.***
         fileStat.textContent = formatNumber(records.length);
         imageStat.textContent = formatNumber(imageCount);
         errorStat.textContent = formatNumber(errorCount);
+        $("#fileStatLabel").textContent = translateCount("files", records.length);
+        $("#imageStatLabel").textContent = translateCount("images", imageCount);
+        $("#errorStatLabel").textContent = translateCount("errors", errorCount);
 
         $("#results-ui").hidden = records.length === 0;
         fileList.hidden = records.length === 0;
         dropZone.classList.toggle("has-files", records.length > 0);
         $(".workspace").classList.toggle("has-files", records.length > 0);
         $("#dropTitle").textContent = translate(records.length ? "dropMoreTitle" : "dropTitle");
-        selectedSummary.textContent = format(translate("selectedImages"), { selected: formatNumber(selectedCount), total: formatNumber(imageCount) });
+        selectedSummary.textContent = format(translateCount("selectedImages", imageCount), { selected: formatNumber(selectedCount), total: formatNumber(imageCount) });
         $("#cancel-work").disabled = !pending && !exporting;
         $("#cancel-work").hidden = !pending && !exporting;
         downloadButton.disabled = exporting || pending || selectedCount === 0;
@@ -1604,7 +2032,7 @@ software or this license, under any kind of legal claim.***
         }
 
         const renderRows = images => images.map(image => { const record = records.find(r => r.id === image.documentId), index = records.indexOf(record), imageIndex = record.images.indexOf(image); return `<li class="image-row">
-                <button type="button" class="image-thumb" data-preview-id="${image.id}" data-focus-key="preview-${image.id}" aria-label="${escapeHtml(translate("previewTitle") + ": " + image.name)}" ${previewEligible(image) ? "" : "disabled"}>${previewEligible(image) ? `<img data-thumb-id="${image.id}" alt="${escapeHtml(image.name)}">` : `<span>${escapeHtml(translate("previewUnavailable"))}</span>`}</button>
+                ${imageThumbnail(image)}
                 <label class="image-label"><input type="checkbox" ${grouping && groupMembers(image).length > 1 ? `data-group-id="${image.id}"` : `data-record-index="${index}" data-image-index="${imageIndex}"`} data-focus-key="image-${record.id}-${imageIndex}" ${(grouping ? groupMembers(image).every(i => i.selected) : image.selected) ? "checked" : ""} ${exporting ? "disabled" : ""}>
                   <span class="image-name">${escapeHtml(image.name)} ${escapeHtml(groupLabel(image))}<span class="image-usage">${escapeHtml(image.documentName)}</span><span class="image-usage">${escapeHtml(imageDimensions(image))} · ${formatBytes(image.bytes)}<br>${escapeHtml(usageText(image))}</span><span class="image-format">${escapeHtml(image.name.includes(".") ? image.name.split(".").pop().toUpperCase() : image.contentType || "—")}</span></span>
                 </label>
@@ -1612,6 +2040,7 @@ software or this license, under any kind of legal claim.***
                 <button class="button remove-button" type="button" data-record-index="${index}" data-download-image="${imageIndex}" data-focus-key="save-${record.id}-${imageIndex}"
                   aria-label="${escapeHtml(format(translate("downloadImageLabel"), { name: image.name }))}" ${exporting || pending ? "disabled" : ""}>${escapeHtml(translate("downloadImage"))}</button>
               </li>`; }).join("");
+        const openSources = new Set([...fileList.querySelectorAll("[data-sources-id][open]")].map(el => el.dataset.sourcesId));
         fileList.innerHTML = records.map((record, index) => {
           const statusClass = record.error ? "error" : record.completed ? "success" : "";
           const status = statusText(record);
@@ -1626,12 +2055,12 @@ software or this license, under any kind of legal claim.***
                 ${record.duplicateCheckFailed ? `<div class="media-note">${escapeHtml(translate("duplicateCheckFailed"))}</div>` : ""}
                 ${record.warnings?.map(w => `<div class="media-note">${escapeHtml(translate(w === "LARGE" ? "largeWarning" : "metadataWarning"))}</div>`).join("") || ""}
                 ${record.error ? `<button type="button" class="button" data-retry-id="${record.id}" data-focus-key="retry-${record.id}" ${exporting ? "disabled" : ""}>${escapeHtml(translate("retry"))}</button>` : ""}
-                ${record.skippedMedia ? `<div class="media-note">${escapeHtml(format(translate("skippedMedia"), { count: formatNumber(record.skippedMedia) }))}</div>` : ""}
+                ${record.skippedMedia ? `<div class="media-note">${escapeHtml(format(translateCount("skippedMedia", record.skippedMedia), { count: formatNumber(record.skippedMedia) }))}</div>` : ""}
                 <div class="progress-track" role="progressbar" aria-label="${escapeHtml(status)}"
                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="${record.progress}">
                   <i class="progress-bar" style="width: ${record.progress}%"></i>
                 </div>
-                ${record.images?.length ? `<button class="button remove-button image-toggle" type="button" data-expand-index="${index}" data-focus-key="expand-${record.id}"
+                ${record.images?.length && imageSort === "source" ? `<button class="button remove-button image-toggle" type="button" data-expand-index="${index}" data-focus-key="expand-${record.id}"
                   aria-expanded="${Boolean(record.expanded)}" aria-controls="images-${record.id}">${escapeHtml(translate(record.expanded ? "hideImages" : "showImages"))}</button>` : ""}
               </div>
               <button class="button remove-button" type="button" data-remove-index="${index}"
@@ -1641,7 +2070,7 @@ software or this license, under any kind of legal claim.***
             </div>
             ${record.images?.length && imageSort === "source" ? `<div class="image-panel" id="images-${record.id}" ${record.expanded ? "" : "hidden"}>
               <div class="image-tools">
-                <span>${escapeHtml(format(translate("selectedImages"), { selected: formatNumber(selectedImageCount(record)), total: formatNumber(record.images.length) }))}</span>
+                <span>${escapeHtml(format(translateCount("selectedImages", record.images.length), { selected: formatNumber(selectedImageCount(record)), total: formatNumber(record.images.length) }))}</span>
                 <button class="button remove-button" type="button" data-select-all="${index}" data-focus-key="all-${record.id}" ${exporting ? "disabled" : ""}>${escapeHtml(translate("selectAll"))}</button>
                 <button class="button remove-button" type="button" data-select-none="${index}" data-focus-key="none-${record.id}" ${exporting ? "disabled" : ""}>${escapeHtml(translate("selectNone"))}</button>
               </div>
@@ -1649,6 +2078,9 @@ software or this license, under any kind of legal claim.***
             </div>` : ""}
             </article>`;
         }).join("") + (imageSort !== "source" ? `<ul class="image-list sorted-images">${renderRows(shown.slice(imagePage * 100, (imagePage + 1) * 100))}</ul>` : "");
+        for (const details of fileList.querySelectorAll("[data-sources-id]")) {
+          if (openSources.has(details.dataset.sourcesId)) details.open = true;
+        }
         for (const node of fileList.querySelectorAll("[data-group-id]")) { const pair = occurrence(node.dataset.groupId); const members = pair ? groupMembers(pair.image) : []; node.indeterminate = members.some(i => i.selected) && !members.every(i => i.selected); }
         scheduleThumbnails();
         if (focusedKey) fileList.querySelector(`[data-focus-key="${focusedKey}"]`)?.focus({ preventScroll: true });
@@ -1660,8 +2092,41 @@ software or this license, under any kind of legal claim.***
         if (epoch !== previewEpoch || !records.includes(record)) return null;
         return { url: URL.createObjectURL(value.blob), cost: value.cost };
       }
+      function thumbnailError(code) {
+        return code === "CORRUPT" || code === "MISSING" ? errorText(code) : translate("previewError");
+      }
+
+      function imageThumbnail(image) {
+        const error = thumbnailFailures.get(image);
+        const alt = error ? thumbnailError(error) : image.name;
+        const img = previewEligible(image)
+          ? `<img data-thumb-id="${image.id}" alt="${escapeHtml(alt)}"${error ? ' data-failed="true"' : ""}>` : "";
+        return `<button type="button" class="image-thumb" data-preview-id="${image.id}" data-focus-key="preview-${image.id}"
+                  aria-haspopup="dialog" aria-label="${escapeHtml(translate("previewTitle") + ": " + image.name)}">
+                  ${img}<span>${escapeHtml(translate("previewUnavailable"))}</span>
+                </button>`;
+      }
+
+      function markThumbnailFailed(node, image, code) {
+        if (["PREVIEW", "CORRUPT", "MISSING"].includes(code)) thumbnailFailures.set(image, code);
+        if (node) {
+          node.dataset.failed = "true";
+          node.alt = thumbnailError(code);
+        }
+      }
+
+      fileList.addEventListener("error", event => {
+        const node = event.target;
+        const id = node.dataset?.thumbId;
+        if (!id || !fileList.contains(node) || !node.complete || node.naturalWidth) return;
+        const pair = occurrence(id);
+        if (!pair || thumbnailCache.get(id)?.url !== node.getAttribute("src")) return;
+        thumbnailCache.delete(id);
+        markThumbnailFailed(node, pair.image, "PREVIEW");
+      }, true);
+
       function scheduleThumbnails() {
-        if (previewLoading || isExporting() || hasPendingInspections()) return;
+        if (previewsPaused || previewDialog.open || previewLoading || isExporting() || hasPendingInspections()) return;
         const nodes = [...fileList.querySelectorAll("img[data-thumb-id]")];
         for (const node of nodes) { const cached = thumbnailCache.get(node.dataset.thumbId); if (cached) node.src = cached.url; }
         const next = nodes.find(node => !node.getAttribute("src") && !node.dataset.failed && node.getClientRects().length && node.getBoundingClientRect().top < window.innerHeight + 200 && node.getBoundingClientRect().bottom > -200);
@@ -1670,30 +2135,188 @@ software or this license, under any kind of legal claim.***
         previewLoading = true; const epoch = previewEpoch;
         rasterUrl(pair.record, pair.image, 192, epoch).then(value => {
           if (!value) return;
+          if (epoch !== previewEpoch) { URL.revokeObjectURL(value.url); return; }
           thumbnailCache.set(pair.image.id, value);
           const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`); if (target) target.src = value.url;
-        }).catch(() => { const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`); if (target) { target.dataset.failed = "true"; target.alt = translate("previewError"); } }).finally(() => { previewLoading = false; scheduleThumbnails(); });
+        }).catch(error => {
+          if (epoch !== previewEpoch || error.code === "CANCELLED") return;
+          const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`);
+          markThumbnailFailed(target, pair.image, error.code);
+        }).finally(() => { previewLoading = false; scheduleThumbnails(); });
       }
+
+      function releasePreview() {
+        previewEpoch++;
+        jobs.cancel(null, ["preview"]);
+        previewImage.hidden = true;
+        previewImage.removeAttribute?.("src");
+        previewImage.alt = "";
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        $("#previewMeta").textContent = "";
+        $("#previewCurrentName").textContent = "";
+        $("#previewStatus").textContent = "";
+        previewSaveStatus.textContent = "";
+      }
+
       function disposePreviews() {
-        previewEpoch++; jobs.cancel(null, ["preview"]); thumbnailCache.clear();
-        if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null;
-        $("#previewImage").removeAttribute?.("src");
-        if ($("#previewDialog").open) $("#previewDialog").close();
+        previewSession = null;
+        releasePreview();
+        thumbnailCache.clear();
+        if (previewDialog.open) previewDialog.close();
       }
-      async function openPreview(id, trigger) {
-        const pair = occurrence(id); if (!pair || !previewEligible(pair.image) || isExporting()) return;
-        disposePreviews(); previewReturn = trigger;
-        const epoch = previewEpoch, dialog = $("#previewDialog");
-        $("#previewMeta").textContent = `${pair.image.name} · ${imageDimensions(pair.image)} · ${formatBytes(pair.image.bytes)} · ${usageText(pair.image)}`;
-        $("#previewImage").alt = pair.image.name;
-        $("#previewStatus").textContent = translate("previewLoading"); dialog.showModal();
-        try { const value = await rasterUrl(pair.record, pair.image, 1920, epoch); if (value && dialog.open && epoch === previewEpoch) { previewUrl = value.url; $("#previewImage").src = value.url; $("#previewStatus").textContent = ""; } else if (value) URL.revokeObjectURL(value.url); }
-        catch { if (epoch === previewEpoch) $("#previewStatus").textContent = translate("previewError"); }
+
+      function syncPreview(rows) {
+        const session = previewSession;
+        const image = session.rows[session.index];
+        const index = rows.indexOf(image);
+        if (index < 0) { previewDialog.close(); return; }
+        session.rows = rows;
+        session.index = index;
+        const active = document.activeElement;
+        const copies = grouping ? groupLabel(image) : "";
+        $("#previewPosition").textContent = `${formatNumber(index + 1)} / ${formatNumber(rows.length)}`;
+        $("#previewMeta").textContent = `${image.name} · ${imageDimensions(image)} · ${formatBytes(image.bytes)}\n${image.documentName} · ${usageText(image)}` + (copies ? " · " + copies : "");
+        $("#previewSelectionText").textContent = translate(copies ? "previewSelectCopy" : "previewSelect");
+        previewSelected.checked = image.selected;
+        previewSelected.disabled = isExporting();
+        previewSave.disabled = isExporting() || hasPendingInspections() || Boolean(session.readError);
+        previewPrevious.disabled = index === 0;
+        previewNext.disabled = index + 1 === rows.length;
+        // Native disabled controls lose focus. Keep arrow keys inside the dialog at the ends.
+        if (active === previewPrevious && previewPrevious.disabled) previewNext.focus();
+        if (active === previewNext && previewNext.disabled) previewPrevious.focus();
+        if (active === previewSave && previewSave.disabled) $("#previewStage").focus({ preventScroll: true });
       }
-      $("#closePreview").addEventListener("click", () => $("#previewDialog").close());
-      $("#previewDialog").addEventListener("close", () => { jobs.cancel(null, ["preview"]); previewEpoch++; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null; $("#previewImage").removeAttribute?.("src"); if (previewReturn?.isConnected) previewReturn.focus(); scheduleThumbnails(); });
+
+      async function showPreviewAt(index) {
+        const session = previewSession;
+        const image = session?.rows[index];
+        if (!image) return;
+        const pair = occurrence(image.id);
+        if (!pair) { previewDialog.close(); return; }
+
+        releasePreview();
+        const epoch = previewEpoch;
+        session.index = index;
+        session.readError = image.readError || (image.bytes > ORIGINAL_IMAGE_LIMIT ? "RESOURCE_LIMIT" : null);
+        $("#previewCurrentName").textContent = ` · ${image.name} · ${image.documentName}`;
+        syncPreview(session.rows);
+        $("#previewInfo").scrollTop = 0;
+        $("#previewStage").scrollTop = 0;
+        const navigating = previewDialog.open;
+        if (!navigating) previewDialog.showModal();
+        if (session.readError || !previewEligible(image)) {
+          $("#previewStatus").textContent = session.readError ? errorText(session.readError) : translate("previewError");
+          return;
+        }
+        $("#previewStatus").textContent = translate("previewLoading");
+        try {
+          // Update the position immediately, but skip worker startups for frames
+          // that a burst of navigation has already superseded.
+          if (navigating) {
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            if (!previewDialog.open || epoch !== previewEpoch) return;
+          }
+          const value = await rasterUrl(pair.record, image, 1920, epoch);
+          if (!value) return;
+          if (!previewDialog.open || epoch !== previewEpoch) { URL.revokeObjectURL(value.url); return; }
+          previewUrl = value.url;
+          previewImage.alt = image.name;
+          previewImage.src = value.url;
+          previewImage.hidden = false;
+          $("#previewStatus").textContent = "";
+        } catch (error) {
+          if (!previewDialog.open || epoch !== previewEpoch) return;
+          if (error.code === "CORRUPT" || error.code === "MISSING") {
+            session.readError = error.code;
+            previewSave.disabled = true;
+          }
+          $("#previewStatus").textContent = session.readError ? errorText(session.readError) : translate("previewError");
+        }
+      }
+
+      function openPreview(id) {
+        if (isExporting() || previewDialog.open) return;
+        const rows = shownImages();
+        const index = rows.findIndex(image => image.id === id);
+        if (index < 0) return;
+        previewSession = { rows, index, returnId: id };
+        return showPreviewAt(index);
+      }
+
+      function movePreview(delta) {
+        if (previewDialog.open && previewSession) return showPreviewAt(previewSession.index + delta);
+      }
+
+      previewPrevious.addEventListener("click", () => movePreview(-1));
+      previewNext.addEventListener("click", () => movePreview(1));
+      previewDialog.addEventListener("keydown", event => {
+        if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        return movePreview(event.key === "ArrowLeft" ? -1 : 1);
+      });
+      previewSelected.addEventListener("change", () => {
+        if (!previewDialog.open || !previewSession || isExporting()) return;
+        // A grouped row represents one original here. Never change its hidden copies.
+        previewSession.rows[previewSession.index].selected = previewSelected.checked;
+        render();
+      });
+      previewSave.addEventListener("click", async () => {
+        if (!previewDialog.open || !previewSession || previewSave.disabled) return;
+        const image = previewSession.rows[previewSession.index];
+        const pair = occurrence(image.id);
+        if (!pair) return;
+        const epoch = previewEpoch;
+        const restoreFocus = document.activeElement === previewSave;
+        previewSaveStatus.classList.remove("is-error");
+        previewSaveStatus.textContent = translate("previewSaving");
+        $("#previewInfo").scrollTop = 0;
+        await downloadImage(pair.record, image, (message, failed) => {
+          if (!document.querySelector("dialog:modal")) { showToast(message); return; }
+          if (!previewDialog.open || epoch !== previewEpoch) return;
+          previewSaveStatus.classList.toggle("is-error", Boolean(failed));
+          previewSaveStatus.textContent = message;
+          $("#previewInfo").scrollTop = 0;
+        });
+        if (restoreFocus && previewDialog.open && epoch === previewEpoch && document.activeElement === $("#previewStage")) {
+          previewSave.focus({ preventScroll: true });
+        }
+      });
+      previewImage.addEventListener("error", () => {
+        if (!previewUrl || !previewImage.complete || previewImage.naturalWidth || previewImage.getAttribute("src") !== previewUrl) return;
+        previewImage.hidden = true;
+        previewImage.removeAttribute("src");
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        $("#previewStatus").textContent = translate("previewError");
+      });
+      $("#closePreview").addEventListener("click", () => previewDialog.close());
+      previewDialog.addEventListener("click", event => {
+        if (event.target !== previewDialog) return;
+        const rect = previewDialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) previewDialog.close();
+      });
+      previewDialog.addEventListener("close", () => {
+        // A queued close event can arrive after the user has already reopened the dialog.
+        if (previewDialog.open || !previewSession) return;
+        const { returnId } = previewSession;
+        previewSession = null;
+        releasePreview();
+        if (!document.querySelector("dialog:modal")) {
+          const trigger = fileList.querySelector(`[data-preview-id="${returnId}"]`);
+          if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
+          else chooseButton.focus();
+        }
+        scheduleThumbnails();
+      });
       window.addEventListener("scroll", scheduleThumbnails, { passive: true });
-      window.addEventListener("pagehide", disposePreviews);
+      window.addEventListener("pagehide", () => { previewsPaused = true; disposePreviews(); });
+      window.addEventListener("pageshow", () => {
+        if (previewsPaused) { previewsPaused = false; render(); }
+      });
 
       function applyLanguage() {
         document.documentElement.lang = language;
@@ -1709,12 +2332,15 @@ software or this license, under any kind of legal claim.***
         languageButton.textContent = language === "ja" ? "EN" : "JA";
         languageButton.setAttribute("aria-label", language === "ja" ? "英語に切り替え" : "Switch to Japanese");
         languageButton.title = languageButton.getAttribute("aria-label");
+        $("#filter-text").placeholder = translate("searchExample");
         $("#appConfirmClose").setAttribute("aria-label", translate("close"));
         document.title = "Office Image Extractor";
-        $("#versionBadge").textContent = `v${APP_CONFIG.version}`;
+        $("#footerVersion").textContent = `v${APP_CONFIG.version}`;
         $("#buildVersion").textContent = APP_CONFIG.version;
         const built = new Date(BUILD_MANIFEST.generatedAtUtc);
-        $("#buildDate").textContent = Number.isNaN(built.getTime()) ? BUILD_MANIFEST.generatedAtUtc : built.toLocaleString(language);
+        $("#buildDate").textContent = Number.isFinite(built.getTime())
+          ? built.toISOString().slice(0, 16).replace("T", " ") + " UTC"
+          : "—";
         $("#buildDeps").textContent = String((BUILD_MANIFEST.dependencies || []).length);
         render();
       }
@@ -1857,7 +2483,7 @@ software or this license, under any kind of legal claim.***
           pendingInspections.push(record);
           batch.pending += 1;
         }
-        duplicateGroups = []; grouping = false;
+        clearGroups();
         pumpInspectionQueue();
         render();
       }
@@ -1879,18 +2505,57 @@ software or this license, under any kind of legal claim.***
         render();
       }
 
-      for (const [id, key] of [["filter-text","text"],["filter-document","documentId"],["filter-format","format"],["filter-width","minWidth"],["filter-height","minHeight"],["filter-min-bytes","minBytes"],["filter-max-bytes","maxBytes"]]) $("#"+id).addEventListener("input", event => { filterState[key] = ["text","documentId","format"].includes(key) ? event.target.value : Math.max(0, Number(event.target.value) || 0); imagePage = 0; render(); });
+      for (const [id, key] of filterFields) {
+        $("#" + id).addEventListener("input", event => {
+          filterState[key] = typeof filterDefaults[key] === "number" ? Math.max(0, Number(event.target.value) || 0) : event.target.value;
+          imagePage = 0;
+          render();
+        });
+      }
       $("#image-sort").addEventListener("change", event => { imageSort = event.target.value; imagePage = 0; render(); });
       $("#previous-page").addEventListener("click", () => { imagePage = Math.max(0, imagePage - 1); render(); });
       $("#next-page").addEventListener("click", () => { imagePage++; render(); });
-      $("#select-matching").addEventListener("click", () => { if (!isExporting() && !hasPendingInspections()) { matchingImages().forEach(i => i.selected = true); render(); } });
-      $("#clear-matching").addEventListener("click", () => { if (!isExporting() && !hasPendingInspections()) { matchingImages().forEach(i => i.selected = false); render(); } });
+      $("#advanced-toggle").addEventListener("click", () => showAdvancedFilters($("#advanced-filters").hidden));
+      $("#reset-filters").addEventListener("click", event => {
+        resetFilters();
+        render();
+        if (event.detail === 0) $("#filter-text").focus({ preventScroll: true });
+      });
+
+      function selectMatching(mode) {
+        if (isExporting() || hasPendingInspections()) return;
+        const matches = new Set(matchingImages());
+        if (!matches.size) return;
+        if (mode === "only") {
+          for (const record of records) {
+            for (const image of record.images || []) image.selected = matches.has(image);
+          }
+        } else {
+          for (const image of matches) image.selected = mode === "add";
+        }
+        render();
+      }
+
+      $("#select-matching").addEventListener("click", () => selectMatching("only"));
+      $("#add-matching").addEventListener("click", () => selectMatching("add"));
+      $("#clear-matching").addEventListener("click", () => selectMatching("remove"));
       $("#group-button").addEventListener("click", async () => {
         if (isExporting() || hasPendingInspections()) return;
-        if (grouping) { grouping = false; render(); return; }
+        if (grouping) { clearGroups(); render(); return; }
         isGrouping = true; disposePreviews(); render();
-        try { duplicateGroups = await jobs.run("identifyDuplicates", [records.flatMap(r => (r.images || []).map(i => ({ id: i.id, file: r.file, path: i.path })))], { affectedDocumentIds: records.map(r => r.id) }); grouping = true; imagePage = 0; }
-        catch (e) { if (e.code !== "CANCELLED") showToast(translate("previewError")); }
+        try {
+          // WebKit can clone a repeated File once per image. A shared object keeps one
+          // File per document in the worker, even for documents with identical names.
+          const items = records.flatMap(record => {
+            const source = { file: record.file };
+            return (record.images || []).map(image => ({ id: image.id, source, path: image.path }));
+          });
+          const groups = await jobs.run("identifyDuplicates", [items], { affectedDocumentIds: records.map(r => r.id) });
+          indexGroups(groups);
+          grouping = true;
+          imagePage = 0;
+        }
+        catch (e) { if (e.code !== "CANCELLED") showToast(errorText(e.code)); }
         finally { isGrouping = false; render(); }
       });
 
@@ -1918,18 +2583,21 @@ software or this license, under any kind of legal claim.***
         window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
       }
 
-      async function downloadImage(record, image) {
+      async function downloadImage(record, image, report = showToast) {
         if (isExporting() || hasPendingInspections() || !records.includes(record) || !record.images?.includes(image)) return;
         const previousFocus = document.activeElement;
         const focusKey = fileList.contains(previousFocus) ? previousFocus?.dataset.focusKey : null;
+        const epoch = exportEpoch;
         isDownloadingImage = true;
         render();
         try {
-          saveBlob(new Blob([await image.entry.async("uint8array")], { type: "application/octet-stream" }), image.name);
-          showToast(translate("imageDownloaded"));
+          const bytes = await image.entry.async("uint8array");
+          if (epoch !== exportEpoch || !records.includes(record) || !record.images?.includes(image)) return;
+          saveBlob(new Blob([bytes], { type: "application/octet-stream" }), image.name);
+          report(translate("imageDownloaded"));
         } catch (error) {
           console.error(error);
-          if (error.code !== "CANCELLED") showToast(errorText(error.code));
+          if (epoch === exportEpoch && error.code !== "CANCELLED") report(errorText(error.code), true);
         } finally {
           const restoreFocus = focusKey && (document.activeElement === previousFocus ||
             document.activeElement === document.body || !document.activeElement?.isConnected);
@@ -1957,20 +2625,9 @@ software or this license, under any kind of legal claim.***
         finally { isGeneratingZip = false; zipProgress = 0; render(); }
       }
 
-      chooseButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        if (!isExporting()) filePicker.click();
-      });
-
+      // The native button handles Enter/Space and bubbles one click to the full drop target.
       dropZone.addEventListener("click", () => {
         if (!isExporting()) filePicker.click();
-      });
-
-      dropZone.addEventListener("keydown", (event) => {
-        if (!isExporting() && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          filePicker.click();
-        }
       });
 
       filePicker.addEventListener("change", (event) => {
@@ -2021,7 +2678,7 @@ software or this license, under any kind of legal claim.***
         const retry = event.target.closest("[data-retry-id]");
         if (retry && !isExporting()) { const record = records.find(r => r.id === Number(retry.dataset.retryId)); if (record) { record.error = false; record.cancelled = false; record.completed = false; record.errorCode = null; record.state = "queued"; pendingInspections.push(record); pumpInspectionQueue(); render(); } return; }
         const preview = event.target.closest("[data-preview-id]");
-        if (preview) { await openPreview(preview.dataset.previewId, preview); return; }
+        if (preview) { await openPreview(preview.dataset.previewId); return; }
         const expand = event.target.closest("[data-expand-index]");
         if (expand) {
           const record = records[Number(expand.dataset.expandIndex)];
@@ -2049,7 +2706,7 @@ software or this license, under any kind of legal claim.***
         const removeIndex = Number(removeButton.dataset.removeIndex);
         if (!Number.isInteger(removeIndex) || !records[removeIndex]) return;
         disposePreviews(); jobs.cancel([records[removeIndex].id]);
-        records.splice(removeIndex, 1); duplicateGroups = []; grouping = false;
+        records.splice(removeIndex, 1); clearGroups();
         selectionSummary = null;
         pumpInspectionQueue();
         render();
@@ -2067,7 +2724,7 @@ software or this license, under any kind of legal claim.***
         });
         if (!confirmed || isExporting()) return;
         disposePreviews(); jobs.cancel();
-        records.length = 0; duplicateGroups = []; grouping = false; imagePage = 0;
+        records.length = 0; clearGroups(); imagePage = 0;
         pendingInspections.length = 0;
         selectionSummary = null;
         render();
