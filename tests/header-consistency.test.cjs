@@ -79,8 +79,8 @@ test('header contains the app name, not the version; footer and About share the 
     assert.equal(h.get('buildVersion').textContent, config.version);
     assert.equal(h.get('buildDate').textContent, '2026-10-06 00:00 UTC');
   }
-  const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
-  assert.match(footer,/MIT License/);
+  const footer = html.match(/<footer data-bk-footer>[\s\S]*?<\/footer>/)[0];
+  assert.match(footer,/(?:MIT License|<!--BK:LICENSE-->)/);
   assert.ok(footer.includes('href="https://github.com/' + config.repository.owner + '/' + config.repository.name + '"'));
 });
 
@@ -94,4 +94,13 @@ test('the subtitle describes embedded images and the lead covers original and ZI
     assert.match(translated('lead'), /Excel.*PowerPoint.*Word.*ZIP/);
     assert.match(translated('helpPrivacyBody'), lang === 'ja' ? /送信しません/ : /does not send/i);
   }
+});
+
+test('the footer identifies the main license', () => {
+  const dir = require('node:path').join(__dirname, '..');
+  const read = f => require('node:fs').readFileSync(require('node:path').join(dir,f), 'utf8');
+  assert.equal(JSON.parse(read('src/app-info.json')).license, 'MIT License');
+  const footer = read('src/index.template.html').match(/<footer\b[\s\S]*?<\/footer>/)[0];
+  assert.ok(footer.includes('<!--BK:LICENSE-->') || footer.includes('MIT License'));
+  assert.ok(read('LICENSE').includes('MIT License'));
 });

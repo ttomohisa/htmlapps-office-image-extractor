@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.2.0
 
 - Replace the ZIP selection with matching images in one step, or add and deselect matches across all result pages. Show how many selected images filters hide next to the ZIP action.

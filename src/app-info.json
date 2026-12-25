@@ -1,0 +1,29 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 Tomohisa Takagi",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "jszip 3.10.1",
+      "file": "licenses/bundled/jszip-LICENSE.markdown.txt",
+      "sha256": "602ef1d5d3db1b23ada0b61d4230ef336012de7bc3b773d565f2b27a2757f51d"
+    },
+    {
+      "name": "sax 1.6.1",
+      "file": "licenses/bundled/sax-LICENSE.md",
+      "sha256": "1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67"
+    }
+  ],
+  "sources": [
+    {
+      "component": "jszip 3.10.1",
+      "sha256": "5117f4a2a645aeb307bf3b829c575ad58135cc97e75291e594532ab5b5b21b23"
+    },
+    {
+      "component": "sax 1.6.1",
+      "sha256": "6e9abf03478608b80894bb8b6421271a0e583504f785f749a700d6bb35be85bd"
+    }
+  ]
+}

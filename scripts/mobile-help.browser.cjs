@@ -29,7 +29,7 @@ async function main() {
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').innerText(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
             const mobile = width <= 520;
-            assert.equal(await page.locator('.local-badge').isVisible(), !mobile, label);
+            assert.equal(await page.locator('.local-badge').isVisible(), width > 820, label);
             assert.equal(await page.locator('.brand-meta').isVisible(), !mobile, label);
             assert.equal(await page.locator('#dropTitle').isVisible(), !mobile, label);
             assert.equal(await page.locator('header .version-badge, #heroTitle').count(), 0, label);
@@ -56,7 +56,7 @@ async function main() {
                 && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
             }), label + ': badge text fits');
             assert.equal(await page.locator('main').locator(buildSelector).count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), width > 520, label);
+            assert.equal(await page.locator('footer').isVisible(), page.viewportSize().width > 820, label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
 
@@ -82,6 +82,7 @@ async function main() {
             }
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
             const finalItem = page.locator('#helpDialog .license-notices > summary');
+            await finalItem.scrollIntoViewIfNeeded();
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
             assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');

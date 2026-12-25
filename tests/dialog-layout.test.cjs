@@ -38,8 +38,8 @@ test('About is the final Help item and contains license texts, not a separate si
   const help = html.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  const about = help.slice(help.indexOf('<details class="build-info-details">'));
-  assert.match(about, /^<details class="build-info-details">\s*<summary>[\s\S]*?data-i18n="buildInfo"[\s\S]*?<\/details>\s*<\/div>\s*$/);
+  const about = help.slice(help.indexOf('<details data-bk-about class="build-info-details">'));
+  assert.match(about, /^<details data-bk-about class="build-info-details">\s*<summary>[\s\S]*?data-i18n="buildInfo"[\s\S]*?<\/details>\s*<\/div>\s*$/);
   assert.match(about, /class="about-icon"[^>]*>.*<circle cx="12" cy="12" r="9"\/><path d="M12 11v5"\/><circle cx="12" cy="8" r="\.8" fill="currentColor" stroke="none"\/>/);
   assert.match(about, /<dd>MIT License<\/dd>/);
   const appLicense = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'LICENSE'), 'utf8');
