@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Copy the app name, version and UTC build time, plus the variant and source revision when available. Offer manual copying when clipboard access is denied.
+- Show the local-processing badge and subtitle above 520px and the informational footer above 820px. Consolidate third-party notices and licenses in Help.
 
 ## 1.2.0
 

@@ -1,6 +1,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {fixture,office,settled,html}=require('./app-harness.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8').replaceAll('\r', '').trim();
 test('open modal dialogs lock root and page scrolling',()=>assert.match(html,/html:has\(dialog:modal\),\s*body:has\(dialog:modal\)\s*\{\s*overflow:\s*hidden/));
 test('confirmation keeps its header fixed and scrolls its constrained body',()=>{assert.match(html,/#appConfirmDialog\[open\]\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/);assert.match(html,/#appConfirmDialog\s+\.app-confirm-header\s*\{[^}]*flex:\s*0 0 auto/);assert.match(html,/#appConfirmDialog\s+\.app-confirm-body\s*\{[^}]*min-height:\s*0[^}]*overflow:\s*auto/);});
 test('title can wrap without clipping or shrinking header actions', () => {
@@ -24,14 +27,15 @@ for(const blocked of ['modal','hidden','disconnected'])test(`successful Clear do
 function mobileHelpMedia(width) {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   const marker = new RegExp('@media\\s*\\(max-width:\\s*' + width + 'px\\)\\s*\\{').exec(css);
-  assert.ok(marker, 'existing smartphone media query');
+  assert.ok(marker, `missing ${width}px media query`);
   const start = marker.index + marker[0].length;
   let depth = 1, end = start;
   while (depth && end < css.length) { if (css[end] === '{') depth++; if (css[end] === '}') depth--; end++; }
   return css.slice(start, end - 1);
 }
-test('informational footer hides at 520px without hiding functional controls', () => {
-  assert.match(mobileHelpMedia(520), /(?:^|[}])\s*footer\s*\{[^}]*display:\s*none/);
+test('the badge and subtitle hide at 520px and the informational footer at 820px', () => {
+  assert.match(mobileHelpMedia(520), /\.local-badge,\s*\.brand-meta\s*\{[^}]*display:\s*none/);
+  assert.match(mobileHelpMedia(820), /\[data-bk-footer\]\s*\{[^}]*display:\s*none/);
 });
 test('About is the final Help item and contains license texts, not a separate sibling disclosure', () => {
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
@@ -41,10 +45,10 @@ test('About is the final Help item and contains license texts, not a separate si
   const about = help.slice(help.indexOf('<details data-bk-about class="build-info-details">'));
   assert.match(about, /^<details data-bk-about class="build-info-details">\s*<summary>[\s\S]*?data-i18n="buildInfo"[\s\S]*?<\/details>\s*<\/div>\s*$/);
   assert.match(about, /class="about-icon"[^>]*>.*<circle cx="12" cy="12" r="9"\/><path d="M12 11v5"\/><circle cx="12" cy="8" r="\.8" fill="currentColor" stroke="none"\/>/);
-  assert.match(about, /<dd>MIT License<\/dd>/);
-  const appLicense = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'LICENSE'), 'utf8');
-  assert.equal(about.match(/id="appLicenseText">([\s\S]*?)<\/pre>/)[1].replaceAll('\r','').trim(), appLicense.replaceAll('\r','').trim());
-  assert.match(about, /class="license-notices"[\s\S]*?JSZip v3\.10\.1[\s\S]*?sax[\s\S]*?Blue Oak/i);
+  assert.match(about, /<dd>(?:MIT License|<!--BK:LICENSE-->)<\/dd>/);
+  assert.equal(about.match(/data-bk-license\b/g)?.length, 1);
+  assert.equal(about.match(/data-bk-notices\b/g)?.length, 1);
+  assert.doesNotMatch(about, /class="license-notices"/);
   for (const id of ['buildVersion', 'buildDate', 'buildDeps']) assert.equal(html.split(`id="${id}"`).length, 2, id);
 });
 
@@ -62,21 +66,22 @@ test('Help retains its header while only its allocated body scrolls to build det
   assert.match(html, /#helpDialog \.dialog-body\s*\{[^}]*min-height:\s*0[^}]*flex:\s*1 1 auto[^}]*max-height:\s*none[^}]*overflow:\s*auto/);
 });
 
-test('standalone Help includes bundled software notices and matches both notice files', () => {
-  const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8').replaceAll('\r', '').trim();
+test('standalone Help includes the original license, notices and each bundled license once', () => {
   const notices = read('THIRD_PARTY_NOTICES.md');
   assert.equal(read('THIRD-PARTY-NOTICES.txt'), notices);
-  const section = html.match(/<details class="license-notices">([\s\S]*?)<\/details>/)?.[1];
-  assert.ok(section);
-  const names = [...section.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
   for (const name of ['JSZip', 'pako', 'zlib', 'immediate', 'lie', 'setimmediate', 'sax']) {
-    assert.ok(names.some(title => title.toLowerCase().split(' ')[0] === name.toLowerCase()), name);
+    assert.match(notices, new RegExp('^(?:## )?' + name + '\\b', 'm'));
   }
-  const embedded = [...section.matchAll(/<pre>([\s\S]*?)<\/pre>/g)];
-  assert.equal(embedded.length, names.length);
-  for (const [i, match] of embedded.entries()) {
-    const text = match[1].replaceAll('\r', '').trim().replaceAll('&lt;', '<').replaceAll('&gt;', '>')
-      .replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
-    assert.ok(text.length > 100 && notices.includes(text), names[i]);
+  // Inspect the builder's output, since the template only contains placeholders.
+  const help = read('office-image-extractor.html').match(/<dialog id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+  const texts = [...help.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g)].map(([, text]) =>
+    text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+      .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&').trim()
+  );
+  const allText = texts.join('\n');
+  assert.equal(texts[0], read('LICENSE'));
+  assert.equal(texts[1], notices);
+  for (const {name, file} of require('../src/app-info.json').bundled) {
+    assert.equal(allText.split(read(file)).length - 1, 1, name);
   }
 });

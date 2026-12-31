@@ -15,8 +15,8 @@ async function main() {
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'office-image-extractor.html', 'index.html']) {
       for (const language of ['ja', 'en']) {
-        for (const [width, height] of [[1360, 900], [521, 568], [520, 568], [360, 640], [320, 568], [393, 252]]) {
-          const context = await browser.newContext({ viewport: { width, height }, locale: language, reducedMotion: 'reduce' });
+        for (const [width, height] of [[1360, 900], [821, 800], [820, 800], [521, 568], [520, 568], [360, 640], [320, 568], [393, 252]]) {
+          const context = await browser.newContext({ offline: true, viewport: { width, height }, locale: language, reducedMotion: 'reduce' });
           const page = await context.newPage();
           const errors = [], requests = [];
           page.on('pageerror', error => errors.push(error.message));
@@ -27,9 +27,10 @@ async function main() {
             await page.goto(pathToFileURL(path.resolve(__dirname, '..', file)).href);
             await page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
-            assert.equal(await page.locator('[data-i18n="localBadge"]').innerText(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
             const mobile = width <= 520;
-            assert.equal(await page.locator('.local-badge').isVisible(), width > 820, label);
+            const badge = page.locator('.local-badge [data-i18n="localBadge"]');
+            assert.equal(await badge.innerText(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
+            assert.equal(await badge.isVisible(), !mobile, label);
             assert.equal(await page.locator('.brand-meta').isVisible(), !mobile, label);
             assert.equal(await page.locator('#dropTitle').isVisible(), !mobile, label);
             assert.equal(await page.locator('header .version-badge, #heroTitle').count(), 0, label);
@@ -56,7 +57,7 @@ async function main() {
                 && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
             }), label + ': badge text fits');
             assert.equal(await page.locator('main').locator(buildSelector).count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), page.viewportSize().width > 820, label);
+            assert.equal(await page.locator('[data-bk-footer]').isVisible(), width > 820, label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
 
@@ -80,25 +81,37 @@ async function main() {
               assert.equal(await page.locator('#buildDeps').innerText(), String(require('../dependencies.json').dependencies.length), label);
               assert.ok(!['', '-', '—'].includes(await page.locator('#buildDate').innerText()), label + ': build date populated');
             }
-            await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator('#helpDialog .license-notices > summary');
-            await finalItem.scrollIntoViewIfNeeded();
-            const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
-            assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
-            assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
-            const headerBox = await page.locator('#helpDialog .dialog-header').boundingBox();
-            assert.ok(headerBox && headerBox.y >= 0 && headerBox.y + headerBox.height <= height, label + ': header visible');
+            const license = body.locator('[data-bk-license]');
+            const notices = body.locator('[data-bk-notices]:last-child');
+            assert.equal(await notices.count(), 1, label + ': notices end the About section');
+            await notices.locator(':scope > summary').scrollIntoViewIfNeeded();
             if (file === 'dist/index.html' && [1360, 320].includes(width)) {
               await page.screenshot({ path: path.join(results, `help-${language}-${width}.png`) });
             }
-            for (const [selector, match] of [['.license-details', /MIT License/], ['.license-notices', /JSZip[\s\S]+sax/i]]) {
-              const details = page.locator('#helpDialog ' + selector);
-              const toggle = details.locator(':scope > summary');
-              await toggle.click();
-              assert.match(await details.innerText(), match, label);
-              assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': license width');
-              await toggle.click();
+            await license.locator(':scope > summary').press('Enter');
+            assert.match(await license.innerText(), /MIT License/, label);
+            assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': license width');
+            await license.locator(':scope > summary').press('Enter');
+            await notices.locator(':scope > summary').press('Enter');
+            assert.match(await notices.innerText(), /JSZip[\s\S]+sax[\s\S]+Blue Oak/i, label);
+            for (const summary of await notices.locator(':scope > details > summary').all()) {
+              await summary.press('Enter');
             }
+            // Check the last rendered line, even when the final license spans many screens.
+            await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
+            assert.ok(await notices.locator('pre').last().evaluate(pre => {
+              const body = pre.closest('.dialog-body').getBoundingClientRect();
+              const end = pre.textContent.trimEnd().length;
+              const range = document.createRange();
+              range.setStart(pre.firstChild, end - 1);
+              range.setEnd(pre.firstChild, end);
+              const line = range.getBoundingClientRect();
+              return line.height > 0 && line.top >= Math.max(0, body.top) - 1
+                && line.bottom <= Math.min(innerHeight, body.bottom) + 1;
+            }), label + ': last line of the final license is reachable');
+            assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
+            const headerBox = await page.locator('#helpDialog .dialog-header').boundingBox();
+            assert.ok(headerBox && headerBox.y >= 0 && headerBox.y + headerBox.height <= height, label + ': header visible');
             const beforeScroll = await page.evaluate(() => scrollY);
             await page.mouse.move(2, Math.floor(height / 2));
             await page.mouse.wheel(0, 400);
@@ -106,6 +119,7 @@ async function main() {
             assert.equal(await page.evaluate(() => scrollY), beforeScroll, label + ': background locked');
             await page.keyboard.press('Escape');
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': Escape');
+            assert.ok(await page.locator('#helpButton').evaluate(el => document.activeElement === el), label + ': Help focus restored');
             await page.locator('#helpButton').click();
             await page.locator('#closeHelpButton').click();
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': reopen and Close');
