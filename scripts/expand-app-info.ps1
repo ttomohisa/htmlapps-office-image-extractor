@@ -60,6 +60,7 @@ if ($source) {
     $sourceLink = '<a data-bk-source href="' + (Encode-Info $source) + '" rel="noopener noreferrer" target="_blank">' + (Encode-Info $source) + '</a>'
 }
 $notices = @()
+$content = ''
 if ($settings.includeNotices) {
     $content = Read-InfoFile 'THIRD_PARTY_NOTICES.md'
     $content = [regex]::Replace($content, '(?s)<!--\s*TEMPLATE:BEGIN\s*-->.*?<!--\s*TEMPLATE:END\s*-->', '').Trim()
@@ -70,6 +71,8 @@ foreach ($entry in $settings.bundled) {
     if ($file -notmatch '^licenses/[A-Za-z0-9_./-]+$' -or $file.Contains('..')) { throw "Unexpected license path: $file" }
     $body = Read-InfoFile $file
     if ((Read-InfoHash $body) -ne $entry.sha256) { throw "Review changed license text: $file" }
+    # The notice file already includes some originals (e.g. sax). Still verify their hashes above.
+    if ($content.Contains([string]$entry.name) -and $content.Contains($body)) { continue }
     $notices += '<details><summary>' + (Encode-Info $entry.name) + '</summary><pre>' + (Encode-Info $body) + '</pre></details>'
 }
 if (!$Template.Contains('<!--BK:VERSION-->') -or !$Template.Contains('data-bk-license')) { throw 'Missing offline app information markers' }
