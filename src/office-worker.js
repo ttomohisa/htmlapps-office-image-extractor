@@ -53,19 +53,19 @@ function createEngine(JSZip,sax,progress=()=>{}){
   if(b.length>=30&&String.fromCharCode(...b.subarray(0,4))==='RIFF'&&String.fromCharCode(...b.subarray(8,12))==='WEBP'){const type=String.fromCharCode(...b.subarray(12,16));if(type==='VP8X')return {width:1+b[24]+(b[25]<<8)+(b[26]<<16),height:1+b[27]+(b[28]<<8)+(b[29]<<16),mime:'image/webp'};if(type==='VP8 '&&b[23]===157&&b[24]===1&&b[25]===42)return {width:dv.getUint16(26,true)&16383,height:dv.getUint16(28,true)&16383,mime:'image/webp'};if(type==='VP8L'&&b[20]===47)return {width:1+(dv.getUint32(21,true)&16383),height:1+((dv.getUint32(21,true)>>>14)&16383),mime:'image/webp'};}
   return none;
  }
- function parseXML(bytes,onTag,onClose=()=>{}){let text;if(bytes[0]===255&&bytes[1]===254)text=new TextDecoder('utf-16le',{fatal:true}).decode(bytes);else if(bytes[0]===254&&bytes[1]===255)text=new TextDecoder('utf-16be',{fatal:true}).decode(bytes);else text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(/<!\s*(DOCTYPE|ENTITY)/i.test(text))fail('METADATA');let depth=0,nodes=0;const p=sax.parser(true,{xmlns:true,strictEntities:true});p.ondoctype=()=>fail('METADATA');p.onerror=()=>fail('METADATA');p.onopentag=t=>{if(++depth>256||++nodes>1000000)fail('METADATA');onTag(t,depth);};const stack=[];const opened=p.onopentag;p.onopentag=t=>{stack.push(t);opened(t);};p.onclosetag=()=>{onClose(stack.pop());depth--;};sax.MAX_BUFFER_LENGTH=1048576;for(let i=0;i<text.length;i+=16384)p.write(text.slice(i,i+16384));p.close();}
+ function parseXML(bytes,onTag,onClose=()=>{},onText=()=>{}){let text;if(bytes[0]===255&&bytes[1]===254)text=new TextDecoder('utf-16le',{fatal:true}).decode(bytes);else if(bytes[0]===254&&bytes[1]===255)text=new TextDecoder('utf-16be',{fatal:true}).decode(bytes);else text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(/<!\s*(DOCTYPE|ENTITY)/i.test(text))fail('METADATA');let depth=0,nodes=0;const p=sax.parser(true,{xmlns:true,strictEntities:true});p.ondoctype=()=>fail('METADATA');p.onerror=()=>fail('METADATA');p.ontext=p.oncdata=onText;p.onopentag=t=>{if(++depth>256||++nodes>1000000)fail('METADATA');onTag(t,depth);};const stack=[];const opened=p.onopentag;p.onopentag=t=>{stack.push(t);opened(t);};p.onclosetag=()=>{onClose(stack.pop());depth--;};sax.MAX_BUFFER_LENGTH=1048576;for(let i=0;i<text.length;i+=16384)p.write(text.slice(i,i+16384));p.close();}
  const attr=(t,n)=>t.attributes[n]?.value??'';
  async function inspect(file){const ctx=await open(file),warnings=[];if(size(file)>limits.warn||ctx.count>5000||ctx.total>64*MiB&&ctx.total/Math.max(1,size(file))>200)warnings.push('LARGE');let metadataBytes=0;
-  const xml=async(path,fn,close)=>{if(!ctx.entries.has(path))return false;const n=ctx.entries.get(path).uncompressed;if(n>limits.xml||(metadataBytes+=n)>limits.metadata)fail('METADATA');parseXML(await read(ctx,path,limits.xml),fn,close);return true;};
+  const xml=async(path,fn,close,text)=>{if(!ctx.entries.has(path))return false;const n=ctx.entries.get(path).uncompressed;if(n>limits.xml||(metadataBytes+=n)>limits.metadata)fail('METADATA');parseXML(await read(ctx,path,limits.xml),fn,close,text);return true;};
   const defaults=new Map(),overrides=new Map();try{await xml('[Content_Types].xml',t=>{if(t.uri!=='http://schemas.openxmlformats.org/package/2006/content-types')return;if(t.local==='Default')defaults.set(attr(t,'Extension').toLowerCase(),attr(t,'ContentType').toLowerCase());if(t.local==='Override'){let p=attr(t,'PartName');try{p=decodeURIComponent(p);}catch{}overrides.set(p.replace(/^\//,''),attr(t,'ContentType').toLowerCase());}});}catch{warnings.push('METADATA');}
   const typeFor=p=>overrides.get(p)||defaults.get(p.split('.').pop().toLowerCase())||'';
   const images=[],media=[...ctx.entries.entries()].filter(([p,m])=>!m.dir&&/^(xl|ppt|word)\/media\/[^/\\]+$/i.test(p));
   for(const [path,m] of media){const contentType=typeFor(path);if(contentType?!contentType.startsWith('image/'):!(/\.(png|jpe?g|jfif|gif|webp|svg|emf|wmf|tiff?|bmp|dib|ico|avif|heic|heif|jxr|wdp)$/i.test(path)))continue;let dim={width:null,height:null,mime:''},readError=null;try{const header=await read(ctx,path,65536,true);dim=/\.svg$/i.test(path)||/^image\/svg\+xml(?:$|;)/i.test(contentType)?{width:null,height:null,mime:'image/svg+xml'}:dimensions(header);}catch(e){readError=e.code||'CORRUPT';}images.push({path,name:path.split('/').pop(),contentType,bytes:m.uncompressed,compressedBytes:m.compressed,...dim,usages:[],readError});}
-  try{await mapUsages(ctx,images,xml);}catch{warnings.push('METADATA');}
+  try{if(await mapUsages(ctx,images,xml))warnings.push('METADATA');}catch{warnings.push('METADATA');}
   return {images,skippedMedia:media.length-images.length,warnings:[...new Set(warnings)]};
  }
  async function mapUsages(ctx,images,xml){
-  const imageByPath=new Map(images.map(i=>[i.path,i])),cache=new Map();let uses=0;
+  const imageByPath=new Map(images.map(i=>[i.path,i])),cache=new Map();let uses=0,metadataWarning=false;
   const relNS=u=>/^http:\/\/(schemas\.openxmlformats\.org\/officeDocument\/2006|purl\.oclc\.org\/ooxml\/officeDocument)\/relationships$/.test(u);
   const relationIds=t=>{
    const family=/^http:\/\/(schemas\.openxmlformats\.org\/(drawingml|spreadsheetml|presentationml|wordprocessingml)\/2006|purl\.oclc\.org\/ooxml\/(drawingml|spreadsheetml|presentationml|wordprocessingml))\//.test(t.uri);
@@ -75,12 +75,78 @@ function createEngine(JSZip,sax,progress=()=>{}){
    if(!allowed&&!vml&&!svg)return [];
    return Object.values(t.attributes).filter(a=>(relNS(a.uri)&&['id','embed','link'].includes(a.local))||(vml&&a.uri==='urn:schemas-microsoft-com:office:office'&&a.local==='relid')).map(a=>a.value);
   };
-  async function relationships(part){if(cache.has(part))return cache.get(part);const map=new Map(),at=part.lastIndexOf('/'),p=part.slice(0,at+1)+'_rels/'+part.slice(at+1)+'.rels';await xml(p,t=>{if(t.local!=='Relationship'||!/^http:\/\/(schemas\.openxmlformats\.org\/package\/2006|purl\.oclc\.org\/ooxml\/package)\/relationships$/.test(t.uri))return;const id=attr(t,'Id');if(map.has(id))fail('METADATA');const type=attr(t,'Type'),cut=type.lastIndexOf('/'),valid=relNS(type.slice(0,cut));map.set(id,{path:attr(t,'TargetMode')==='External'||!valid?null:resolveTarget(part,attr(t,'Target')),kind:valid?type.slice(cut+1):'unknown'});});cache.set(part,map);return map;}
+  async function relationships(part){if(cache.has(part))return cache.get(part);const map=new Map(),at=part.lastIndexOf('/'),p=part.slice(0,at+1)+'_rels/'+part.slice(at+1)+'.rels';await xml(p,t=>{if(t.local!=='Relationship'||!/^http:\/\/(schemas\.openxmlformats\.org\/package\/2006|purl\.oclc\.org\/ooxml\/package)\/relationships$/.test(t.uri))return;const id=attr(t,'Id');if(map.has(id))fail('METADATA');const type=attr(t,'Type'),cut=type.lastIndexOf('/'),valid=relNS(type.slice(0,cut))||new Set([
+     'http://schemas.microsoft.com/office/2022/10/relationships/richValueRel',
+     'http://schemas.microsoft.com/office/2017/06/relationships/rdRichValue',
+     'http://schemas.microsoft.com/office/2017/06/relationships/rdRichValueStructure'
+    ]).has(type);map.set(id,{path:attr(t,'TargetMode')==='External'||!valid?null:resolveTarget(part,attr(t,'Target')),kind:valid?type.slice(cut+1):'unknown'});});cache.set(part,map);return map;}
   const followKinds=new Set(['drawing','vmlDrawing','slideLayout','slideMaster','notesSlide','notesMaster','header','footer','footnotes','endnotes','comments']);
-  async function walk(part,context,seen=new Set()){
+  const ssNS=u=>/^http:\/\/(schemas\.openxmlformats\.org\/spreadsheetml\/2006\/main|purl\.oclc\.org\/ooxml\/spreadsheetml\/main)$/.test(u);
+  const richNS='http://schemas.microsoft.com/office/spreadsheetml/2017/richdata';
+  const richRelNS='http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel';
+  const integer=s=>/^\d+$/.test(s)&&Number.isSafeInteger(Number(s))?Number(s):null;
+  // Cell vm -> valueMetadata (1-based) -> XLRICHVALUE futureMetadata
+  // -> rich value -> its _localImage structure's relationship index -> image part.
+  // Never infer ownership from media filenames or the order of media entries.
+  async function cellImagePaths(rel){
+   const one=kind=>{const edges=[...rel.values()].filter(e=>e.kind===kind&&e.path);return edges.length===1?edges[0].path:null;};
+   const metadata=one('sheetMetadata'),values=one('rdRichValue'),structures=one('rdRichValueStructure'),links=one('richValueRel');
+   if(!metadata||!values||!structures||!links)return [];
+   const types=[],future=[],valueMeta=[],schema=[],rich=[],ids=[];
+   let block='',isRich=false,record=null;
+   if(!await xml(metadata,(t,d)=>{
+    if(ssNS(t.uri)&&d===2){block=t.local;isRich=block==='futureMetadata'&&attr(t,'name')==='XLRICHVALUE';}
+    if(ssNS(t.uri)&&block==='metadataTypes'&&d===3&&t.local==='metadataType')types.push(attr(t,'name'));
+    if(ssNS(t.uri)&&d===3&&t.local==='bk'&&(isRich||block==='valueMetadata')){record={items:[]};}
+    if(record&&isRich&&t.uri===richNS&&t.local==='rvb')record.items.push(integer(attr(t,'i')));
+    if(record&&block==='valueMetadata'&&d===4&&ssNS(t.uri)&&t.local==='rc')record.items.push([integer(attr(t,'t')),integer(attr(t,'v'))]);
+   },t=>{
+    if(record&&ssNS(t.uri)&&t.local==='bk'){
+     if(isRich)future.push(record.items.length===1?record.items[0]:null);
+     if(block==='valueMetadata')valueMeta.push(record.items);
+     record=null;
+    }
+    if(ssNS(t.uri)&&t.local===block){block='';isRich=false;}
+   }))return [];
+   if(!await xml(structures,(t,d)=>{
+    if(t.uri!==richNS)return;
+    if(d===2&&t.local==='s'){record={local:attr(t,'t')==='_localImage',keys:[]};schema.push(record);}
+    if(d===3&&t.local==='k'&&record)record.keys.push(attr(t,'n')==='_rvRel:LocalImageIdentifier'&&attr(t,'t')==='i');
+   },t=>{if(t.uri===richNS&&t.local==='s')record=null;}))return [];
+   let value=null;
+   if(!await xml(values,(t,d)=>{
+    if(t.uri!==richNS)return;
+    if(d===2&&t.local==='rv'){record={schema:integer(attr(t,'s')),values:[]};rich.push(record);}
+    if(d===3&&t.local==='v'&&record)value='';
+   },t=>{
+    if(t.uri===richNS&&t.local==='v'&&record&&value!==null){record.values.push(integer(value.trim()));value=null;}
+    if(t.uri===richNS&&t.local==='rv')record=null;
+   },text=>{if(value!==null)value+=text;}))return [];
+   if(!await xml(links,(t,d)=>{
+    if(d===2&&t.uri===richRelNS&&t.local==='rel')ids.push(Object.values(t.attributes).find(a=>relNS(a.uri)&&a.local==='id')?.value);
+   }))return [];
+   const imageLinks=await relationships(links);
+   return valueMeta.map(items=>{
+    const candidates=items.filter(([t,v])=>t!==null&&v!==null&&types[t-1]==='XLRICHVALUE');
+    if(candidates.length!==1)return null;
+    const entry=rich[future[candidates[0][1]]];
+    if(!entry)return null;
+    const structure=schema[entry.schema];
+    if(!structure?.local||structure.keys.filter(Boolean).length!==1||entry.values.length>structure.keys.length)return null;
+    const edge=imageLinks.get(ids[entry.values[structure.keys.indexOf(true)]]);
+    return edge?.kind==='image'&&imageByPath.has(edge.path)?edge.path:null;
+   });
+  }
+  async function walk(part,context,seen=new Set(),cellPaths=[]){
    const key=part+'|'+context.kind+'|'+context.order;if(seen.has(key))return;if(seen.size>=10000)fail('METADATA');seen.add(key);
    if(!ctx.entries.has(part))fail('METADATA');const rel=await relationships(part),references=[];let currentSection=1;
-   await xml(part,t=>{for(const id of relationIds(t))references.push({id,section:currentSection});},tag=>{if(tag.local==='sectPr'&&/\/wordprocessingml\//.test(tag.uri)&&context.kind==='body')currentSection++;});
+   await xml(part,t=>{
+    for(const id of relationIds(t))references.push({id,section:currentSection});
+    if(context.kind==='sheet'&&ssNS(t.uri)&&t.local==='c'){
+     const vm=integer(attr(t,'vm')),path=vm===null?null:cellPaths[vm-1];
+     if(path)references.push({edge:{kind:'image',path},section:currentSection});
+    }
+   },tag=>{if(tag.local==='sectPr'&&/\/wordprocessingml\//.test(tag.uri)&&context.kind==='body')currentSection++;});
    for(const edge of rel.values())if(['slideLayout','slideMaster','notesSlide','notesMaster','footnotes','endnotes','comments'].includes(edge.kind))references.push({edge,section:null});
    const handled=new Set();for(const reference of references){const edge=reference.edge||rel.get(reference.id);if(!edge){continue;}if(!edge.path)continue;const dedupe=edge.path+'|'+reference.section;if(handled.has(dedupe))continue;handled.add(dedupe);
     const image=imageByPath.get(edge.path);if(edge.kind==='image'&&image){const usage={...context,part,order:context.kind==='body'?reference.section:context.order};if(++uses>200000)fail('METADATA');if(!image.usages.some(u=>u.kind===usage.kind&&u.part===usage.part&&u.label===usage.label&&u.order===usage.order))image.usages.push(usage);}
@@ -89,7 +155,8 @@ function createEngine(JSZip,sax,progress=()=>{}){
   }
   if(ctx.entries.has('ppt/presentation.xml')){const rel=await relationships('ppt/presentation.xml'),slides=[];await xml('ppt/presentation.xml',t=>{if(t.local==='sldId'&&/\/presentationml\//.test(t.uri)){const id=relationIds(t)[0];if(id)slides.push(id);}});for(let i=0;i<slides.length;i++){const e=rel.get(slides[i]);if(e?.path)await walk(e.path,{kind:'slide',label:'',order:i+1});}}
   if(ctx.entries.has('xl/workbook.xml')){
-   const rel=await relationships('xl/workbook.xml'),sheets=[];
+   const rel=await relationships('xl/workbook.xml'),sheets=[];let cellPaths=[];
+   try{cellPaths=await cellImagePaths(rel);}catch{metadataWarning=true;}
    await xml('xl/workbook.xml',t=>{
     if(t.local!=='sheet'||!/\/spreadsheetml\//.test(t.uri))return;
     const state=attr(t,'state');
@@ -97,10 +164,11 @@ function createEngine(JSZip,sax,progress=()=>{}){
    });
    for(let i=0;i<sheets.length;i++){
     const {id,label,hidden}=sheets[i],e=rel.get(id);
-    if(e?.path)await walk(e.path,{kind:'sheet',label,order:i+1,...(hidden?{hidden:true}:{})});
+    if(e?.path)await walk(e.path,{kind:'sheet',label,order:i+1,...(hidden?{hidden:true}:{})},new Set(),cellPaths);
    }
   }
   if(ctx.entries.has('word/document.xml'))await walk('word/document.xml',{kind:'body',label:'',order:1});
+  return metadataWarning;
  }
  // SVG is previewed only as an <img>, never inserted into the DOM as markup.
  // For safe offline previews reject active content and remote resource references.
@@ -132,18 +200,38 @@ function createEngine(JSZip,sax,progress=()=>{}){
   if(!rootSeen||depth!==0)fail('PREVIEW');
   return new Blob([data],{type:'image/svg+xml'});
  }
- async function preview(file,path,maxSide=192){
-  const data=await read(await open(file),path,16777216);
+ async function previewInArchive(ctx,path,maxSide=192){
+  const data=await read(ctx,path,16777216);
   if(/\.svg$/i.test(path)){const blob=svgPreviewBlob(data);return {blob,cost:blob.size};}
   const dim=dimensions(data);
   if(!dim.mime||!dim.width||!dim.height||dim.width*dim.height>limits.pixels)fail('PREVIEW');
   if(typeof createImageBitmap!=='function'||typeof OffscreenCanvas!=='function')fail('PREVIEW');
   const bitmap=await createImageBitmap(new Blob([data],{type:dim.mime}));
-  try{if(bitmap.width!==dim.width||bitmap.height!==dim.height||bitmap.width*bitmap.height>limits.pixels)fail('PREVIEW');
+  try{
+   // Decoders honor JPEG EXIF orientation. A 90-degree rotation or transpose
+   // exchanges the axes but not the pixel count; other size mismatches still fail.
+   const same=bitmap.width===dim.width&&bitmap.height===dim.height;
+   const transposed=dim.mime==='image/jpeg'&&bitmap.width===dim.height&&bitmap.height===dim.width;
+   if((!same&&!transposed)||bitmap.width*bitmap.height>limits.pixels)fail('PREVIEW');
    const scale=Math.min(1,Math.min(1920,Math.max(1,maxSide))/Math.max(bitmap.width,bitmap.height));
    const canvas=new OffscreenCanvas(Math.max(1,Math.round(bitmap.width*scale)),Math.max(1,Math.round(bitmap.height*scale)));
    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);const blob=await canvas.convertToBlob({type:'image/png'}),cost=canvas.width*canvas.height*4+blob.size;canvas.width=canvas.height=0;return {blob,cost};
   }finally{bitmap.close();}
+ }
+ async function preview(file,path,maxSide=192){return previewInArchive(await open(file),path,maxSide);}
+ // Bounded one-document thumbnail jobs reuse a verified archive and decode
+ // sequentially. Return only small results; enlargement remains a single job.
+ async function previewBatch(file,paths){
+  if(paths.length>8)fail('RESOURCE_LIMIT');
+  const ctx=await open(file);let consumed=0;const results=[];
+  for(const path of paths){
+   const meta=ctx.entries.get(path);
+   if(!meta){results.push({error:'MISSING'});continue;}
+   consumed+=meta.uncompressed;
+   if(consumed>16777216)fail('RESOURCE_LIMIT');
+   try{results.push(await previewInArchive(ctx,path));}catch(e){results.push({error:e.code||'PREVIEW'});}
+  }
+  return results;
  }
  async function exportImages(items,options={}){
   const output=new JSZip(),failed=[],outputs=[],folders=new Map(),usedFolders=new Set(),usedPaths=new Set(),fingerprints=new Map();let total=0,selectedTotal=0,ctx=null,current=null,count=0;
@@ -191,7 +279,7 @@ function createEngine(JSZip,sax,progress=()=>{}){
   }return groups;
  }
  async function readImage(file,path){return read(await open(file),path);}
- return {preview,exportImages,identifyDuplicates,limits,validateInputs,resolveTarget,preflight,inspect,readImage,dimensions,parseXML,open,read,fail};
+ return {preview,previewBatch,exportImages,identifyDuplicates,limits,validateInputs,resolveTarget,preflight,inspect,readImage,dimensions,parseXML,open,read,fail};
 }
 if(typeof module==='object'&&module.exports)module.exports={createEngine};
 else {root.onmessage=async({data:m})=>{const engine=createEngine(root.JSZip,root.sax,progress=>root.postMessage({jobId:m.jobId,sessionId:m.sessionId,progress}));try{const result=await engine[m.operation](...m.payload);root.postMessage({jobId:m.jobId,sessionId:m.sessionId,result});}catch(e){root.postMessage({jobId:m.jobId,sessionId:m.sessionId,error:{code:e.code||'UNKNOWN'}});}};}

@@ -6,6 +6,13 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "assets/favicon.svg"
+      - "licenses/**"
+      - "LICENSE"
+      - "THIRD_PARTY_NOTICES.md"
+      - "docs/releases/**"
+      - ".github/workflows/deploy-pages.yml"
+      - ".github/workflows/publish-release.yml"
       - "scripts/**"
       - "tests/**"
       - "app.config.json"
@@ -24,6 +31,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a version bump for app build input changes
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          RELEASE_EVENT: pull_request
+          RELEASE_BEFORE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/release-intent.mjs
       - name: Build and verify standalone HTML
         shell: pwsh
         run: ./scripts/check-repository.ps1
@@ -39,6 +56,7 @@ jobs:
             dist/self-extract-manifest.json
             dist/.nojekyll
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 14
 
   browser-qa:
@@ -53,7 +71,12 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: standalone-html-${{ github.event.pull_request.head.sha || github.sha }}
-          path: dist
+          path: verified
+      - name: Verify transferred HTML and stage all Release assets without publishing
+        run: |
+          node scripts/check-publication.mjs verify-artifact verified
+          node scripts/prepare-release.mjs verified release
+          cp -a verified/. dist/
       - name: Install pinned browser test runner
         run: |
           npm install --prefix .cache/browser --no-save --ignore-scripts playwright@1.64.1
