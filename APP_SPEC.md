@@ -71,7 +71,7 @@ All processing happens in the browser. The app has no upload, account, analytics
 - Japanese and English UI fit at 320px width.
 - Global all/none updates every imported document and the selected total, preserves document expansion and keyboard focus, and leaves later imports initially selected. Per-document selection and individual original-image Save continue to work.
 - Filter operations preserve selection until a selection action is used. Verify matching-only, additive and subtractive actions against filtered-out selections, collapsed documents, multiple pages, groups and zero matches. Check that the ZIP contains the expected original bytes.
-- Confirm that a usage search works in either language and gives the same matches after switching languages. Enlarged previews must navigate the same filtered rows, preserve focus on close and keep individual saves independent from ZIP selection.
+- Confirm that a usage search works in either language and gives the same matches after switching languages. Enlarged previews must navigate the same filtered rows, preserve focus on close without stealing it from controls the user activates before the queued close event, and keep individual saves independent from ZIP selection.
 - Same-metadata documents with different bytes are both retained and export their original images under unique document folders; byte-identical copies with the same metadata are skipped.
 - Regression coverage includes bounded multi-chunk comparison, overlapping imports, read failures, and removal/clear during pending work. Real-browser checks separately cover picker/drop, keyboard controls, downloads, and direct-file boot; test-only DOM/XML adapters are not evidence of browser verification.
 

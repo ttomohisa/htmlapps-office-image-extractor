@@ -89,7 +89,8 @@ async function verifyPagination(browser, artifact, out) {
         await page.waitForFunction(() => document.querySelector('#previewPosition').textContent === '102 / 102');
         assert.equal(await page.locator('#previewNext').isDisabled(), true);
         await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !document.querySelector('#previewDialog').open);
+        await page.waitForFunction(() => !document.querySelector('#previewDialog').open &&
+          !document.querySelector('#previewCurrentName').textContent);
         if (!touch) assert.equal(await opener.evaluate(el => document.activeElement === el), true);
 
         // A manual page change cannot leave the expanded document unexplained.
@@ -107,7 +108,29 @@ async function verifyPagination(browser, artifact, out) {
         await activate(bPageLink);
         await assertPage(2, 2);
         assert.equal(await bRows.count(), 2);
-        if (!touch) assert.equal(await bToggle.evaluate(el => document.activeElement === el), true);
+        if (!touch) {
+          assert.equal(await bToggle.evaluate(el => document.activeElement === el), true);
+          // Deterministically exercise native close's queued event arriving
+          // after the user has already focused and activated paging controls.
+          await activate(opener);
+          await page.waitForFunction(() => !document.querySelector('#previewImage').hidden &&
+            document.querySelector('#previewImage').naturalWidth === 8);
+          const focus = await page.evaluate(() => new Promise(resolve => {
+            const dialog = document.querySelector('#previewDialog');
+            const key = () => document.activeElement?.dataset.focusKey;
+            dialog.addEventListener('close', () => resolve({ before, after: key() }), { once: true });
+            dialog.close();
+            const previous = document.querySelector('#previous-page');
+            previous.focus(); previous.click();
+            const jump = document.querySelector('.file-group:nth-child(2) [data-document-page-index]');
+            jump.focus(); jump.click();
+            const before = key();
+          }));
+          assert.deepEqual(focus, { before: 'expand-2', after: 'expand-2' });
+          await assertPage(2, 2);
+          assert.equal(await bRows.count(), 2);
+          assert.equal(await bToggle.evaluate(el => document.activeElement === el), true);
+        }
         if (out && width === 320) {
           await bToggle.scrollIntoViewIfNeeded();
           await page.screenshot({ path: path.join(out, 'pagination-images-320-' + lang + '.png') });

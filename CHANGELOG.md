@@ -5,7 +5,7 @@
 - Preview EXIF-oriented JPEGs without changing their original bytes.
 - Resolve supported Excel in-cell images through value metadata, including shared images and hidden sheet names.
 - Reuse one verified archive for a bounded batch of visible thumbnails; preserve cancellation and per-image errors.
-- Open a document at the first page that contains its matching images, and explain empty result panels.
+- Open a document at the first page that contains its matching images, explain empty result panels, and keep keyboard focus on newly activated controls after closing the preview.
 - Align the publication workflow, verification and release assets.
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.

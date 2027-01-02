@@ -2158,6 +2158,9 @@
         const rows = shownImages();
         const index = rows.findIndex(image => image.id === id);
         if (index < 0) return;
+        // Give native dialog focus restoration the actual opener even on
+        // browsers where clicking a button does not focus it.
+        fileList.querySelector(`[data-preview-id="${id}"]`)?.focus({ preventScroll: true });
         previewSession = { rows, index, returnId: id };
         return showPreviewAt(index);
       }
@@ -2222,7 +2225,12 @@
         const { returnId } = previewSession;
         previewSession = null;
         releasePreview();
-        if (!document.querySelector("dialog:modal")) {
+        // The native close() restores focus synchronously, but this event is
+        // queued. Do not steal focus if the user has already moved elsewhere.
+        const active = document.activeElement;
+        const needsFocus = !active || active === document.body || active === document.documentElement ||
+          !active.isConnected || previewDialog.contains(active) || !active.getClientRects().length;
+        if (needsFocus && !document.querySelector("dialog:modal")) {
           const trigger = fileList.querySelector(`[data-preview-id="${returnId}"]`);
           if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
           else chooseButton.focus();
