@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
+
+- Preview EXIF-oriented JPEGs without changing their original bytes.
+- Resolve supported Excel in-cell images through value metadata, including shared images and hidden sheet names.
+- Reuse one verified archive for a bounded batch of visible thumbnails; preserve cancellation and per-image errors.
+- Open a document at the first page that contains its matching images, explain empty result panels, and keep keyboard focus on newly activated controls after closing the preview.
+- Align the publication workflow, verification and release assets.
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Copy the app name, version and UTC build time, plus the variant and source revision when available. Offer manual copying when clipboard access is denied.

@@ -13,10 +13,10 @@
 ## Save images
 
 1. Click **Choose files** to open one or more documents. On a computer, you can also drag files into the file area. You can add more files later.
-2. Open **Select images** under a document. The list shows thumbnails, dimensions and file sizes when available, plus any known slide numbers, sheet names, Word sections or headers. Word page numbers aren’t available.
+2. Open **Select images** under a document. The list shows thumbnails, dimensions and file sizes when available, plus any known slide numbers, sheet names, Word sections or headers. Word page numbers aren’t available. Supported Excel in-cell images are associated with their sheet, including hidden sheets. When a reference is unavailable, the original can still be saved.
 3. All images start selected. Check or uncheck individual images, an entire document or all documents. When processing finishes, click **Download selected images (.zip)**. For a single image, click **Save** beside it, even if it’s unchecked.
 
-Click a thumbnail to enlarge it. Use **Previous** and **Next** or the left and right arrow keys to browse the filtered results in order, even across pages and documents. **Include in ZIP** changes the selection for the image you’re viewing. **Save original** downloads just that image without changing the selection. You can still save a readable original if no preview is available.
+Click a thumbnail to enlarge it. Use **Previous** and **Next** or the left and right arrow keys to browse the filtered results in order, even across pages and documents. **Include in ZIP** changes the selection for the image you’re viewing. **Save original** downloads just that image without changing the selection. You can still save a readable original if no preview is available. JPEG previews respect the camera’s EXIF orientation; the displayed size metadata and saved bytes remain those of the original.
 
 **Before sharing:** The embedded image can include parts cropped out in Office. Check the saved original, not just the portion visible on the page or slide.
 
@@ -30,7 +30,7 @@ Under **Filter & sort**, try a search such as `Slide 2`, `Header` or an Excel sh
 - **Add matches** keeps the existing selection and adds the matches.
 - **Deselect matches** removes only the matching images from the selection.
 
-All three actions cover every results page, including collapsed documents. Each page shows up to 100 rows. If nothing matches, the actions are unavailable and your selection stays intact.
+All three actions cover every results page, including collapsed documents. Each page shows up to 100 rows. Opening a document takes you to its first matching page if the current page has none of its displayed images. Empty panels offer a page shortcut or explain that no image matches or that all matches are grouped under other documents. If nothing matches, the actions are unavailable and your selection stays intact.
 
 **Clear filters** keeps the selection and sort order. **Clear all** asks before removing all documents and results from this session. Clearing the session or removing the last document also resets filters, sorting and ZIP options. It doesn’t delete files from your device.
 
@@ -101,18 +101,18 @@ The repository includes a workflow that builds the fully embedded HTML and deplo
 
 1. Push the repository to GitHub as `htmlapps-office-image-extractor`.
 2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
+3. Merge a PR with a new version into `main`. The distribution workflow builds and validates both variants, then deploys the same verified bytes to Pages and GitHub Release.
 4. After a successful deployment, the demo is available at `https://ttomohisa.github.io/htmlapps-office-image-extractor/`.
 
-Each push to `main` rebuilds `dist/index.html` from the pinned dependencies, verifies the standalone artifact, generates the self-extracting variant, and then publishes the `dist` directory.
+For a new version, the distribution workflow builds `dist/index.html` from the pinned dependencies, verifies the standalone and self-extracting variants, and publishes the validated files.
 
 The legacy `/office-image-extractor.html` path is also generated as an alias for compatibility.
 
 ## GitHub Release publishing
 
-Pushing a change to `app.config.json` on `main`, including merging a version bump, starts `.github/workflows/publish-release.yml`. Prepare a new stable version and a matching `docs/releases/vX.Y.Z.md` file. After the Windows build and Chromium `file://` checks pass, the workflow tags the verified commit with an annotated `vX.Y.Z` tag and publishes the two HTML files, a ZIP and `SHA256SUMS.txt`.
+Prepare a new stable version in `app.config.json` and matching `docs/releases/vX.Y.Z.md` notes. Merging the version bump to `main` starts the distribution workflow. After the Windows build, artifact validation and Chromium `file://` checks pass, it deploys the verified HTML to Pages, checks the public files, then publishes the exact commit as `vX.Y.Z` with both HTML files, a ZIP and `SHA256SUMS.txt`.
 
-PRs run checks only. An existing release is skipped. If only the tag exists, the workflow can resume only when it points to the same commit. Pages deployment is separate.
+PRs run checks and package the artifacts without publishing. Build input changes require a version increase; documentation-only changes do not create another release. When manually dispatching the Pages workflow, it checks the existing exact publication rather than rebuilding a released version. To explicitly publish an unreleased version after reviewing the current commit, dispatch **Publish versioned GitHub Release** with that exact version. A tag without a Release, draft, mismatched or incomplete Release requires inspection; the workflow never overwrites them.
 
 ## Development and build layout
 
@@ -200,7 +200,7 @@ GitHub Pages serves the initial HTML. The app reads your documents, creates prev
 - Use synthetic Office files through the real file picker and drag/drop; check mixed-media counts and zero-image/error states.
 - Across at least three documents, try global all/none, per-document controls, and individual selection. Check the selected total, retained expansion, keyboard focus, and disabled global controls during pending work and export. Add another document after global none and confirm its images start selected.
 - Import synthetic documents with the same filename, byte size, and modification time but different contents, then a byte-identical copy with the same metadata. Confirm both different documents remain, only the copy is skipped, and selected ZIP paths and original image bytes are correct.
-- Search by slide number, Word header and sheet name in both languages. Check the hidden-selection count, one-step replacement, additive selection and deselection across pages. Browse the enlarged images and save an unchecked original without changing the ZIP selection.
+- Search by slide number, Word header and sheet name in both languages (including Excel in-cell images and hidden sheets). Compare an oriented JPEG preview to its unchanged original. Open a document whose images fall on another result page. Check the hidden-selection count, one-step replacement, additive selection and deselection across pages. Browse the enlarged images and save an unchecked original without changing the ZIP selection.
 - Check individual **Save** without changing ZIP selection; switch Japanese/English and check desktop and 360px layouts.
 - Remove a document or confirm **Clear all** during pending work, then import again. Check that old results do not return; cancel/Esc/close/backdrop dismissal must preserve the session.
 - Open standalone and self-extracting outputs directly through `file://` where supported, and verify that processing does not transmit document data or make runtime network requests.

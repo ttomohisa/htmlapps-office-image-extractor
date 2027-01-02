@@ -38,3 +38,30 @@ test('sheet names stay literal in the UI while the v1 ZIP manifest keeps its ori
   assert.equal(await zip.file('names/a.png').async('string'), 'original');
   assert.equal(image.usages[1].label, 'East');
 });
+
+test('native Excel in-cell images map to visible/hidden sheets and preserve all originals', async () => {
+ const fs=require('node:fs'),file=fs.readFileSync(__dirname+'/fixtures/native-in-cell.xlsx');
+ const worker=engine(),{images,warnings}=await worker.inspect(file);
+ assert.deepEqual(warnings,[]);
+ assert.equal(images.length,3);
+ assert.deepEqual(images.map(i=>i.usages.map(u=>[u.label,!!u.hidden])), [[['Inventory',false]],[['Archive',true]],[['Inventory',false]]]);
+ const zip=await JSZip.loadAsync(file);
+ for(const image of images)assert.deepEqual(Buffer.from(await worker.readImage(file,image.path)),await zip.file(image.path).async('nodebuffer'));
+ const output=await worker.exportImages(images.map((image,id)=>({...image,id,file,documentId:1,documentName:'native-in-cell.xlsx'})),{unique:true});
+ const saved=await JSZip.loadAsync(await output.blob.arrayBuffer()),manifest=JSON.parse(await saved.file('_office-image-provenance.json').async('string'));
+ assert.equal(manifest.version,1);
+ assert.equal(manifest.outputs.flatMap(x=>x.sources).filter(x=>x.usages.some(u=>u.label==='Archive (hidden)')).length,1);
+});
+
+test('mixed in-cell descriptions and unrelated metadata preserve shared and hidden sheet names',async()=>{
+ const file=require('node:fs').readFileSync(__dirname+'/fixtures/native-in-cell-mixed.xlsx');
+ const {images,warnings}=await engine().inspect(file);
+ assert.deepEqual(warnings,[]);
+ assert.equal(images.length,5);
+ const byName=Object.fromEntries(images.map(i=>[i.name,i.usages.map(u=>[u.label,!!u.hidden])]));
+ assert.deepEqual(byName['image1.png'],[['在庫 Visible',false]]);
+ assert.deepEqual(byName['image2.png'],[['在庫 Visible',false],['保管 Hidden',true]]);
+ assert.deepEqual(byName['image3.png'],[['保管 Hidden',true]]);
+ assert.deepEqual(byName['image4.png'],[['在庫 Visible',false]]);
+ assert.deepEqual(byName['image5.png'],[['保管 Hidden',true]]);
+});

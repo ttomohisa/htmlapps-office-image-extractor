@@ -1014,7 +1014,7 @@
       <ol>
         <li><span data-i18n="helpStep1">「ファイルを選択」でExcel、PowerPoint、Wordのファイルを開きます。</span><span class="help-drop" data-i18n="helpDrop">選択欄へのドラッグ＆ドロップも使えます。</span></li>
         <li data-i18n="helpStep2">最初は全画像が選択されています。「画像を選択」で一覧を開きます。サムネイルを押すと、拡大したまま前後の画像に移って選べます。</li>
-        <li data-i18n="helpFilter">「絞り込み・並べ替え」で「スライド 2」やシート名を検索できます。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。</li>
+        <li data-i18n="helpFilter">「絞り込み・並べ替え」で「スライド 2」やExcelのシート名を検索できます。対応するセル内画像も対象です。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。</li>
         <li data-i18n="helpStep3">読み込み後、選択した画像をZIPで保存します。1枚だけなら、選択に関係なく一覧の「保存」か拡大画面の「元画像を保存」を使えます。</li>
       </ol>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
@@ -1190,6 +1190,7 @@
         ["filter-width", "minWidth"], ["filter-height", "minHeight"],
         ["filter-min-bytes", "minBytes"], ["filter-max-bytes", "maxBytes"]
       ];
+      const IMAGE_PAGE_SIZE = 100;
       let imageSort = "source", imagePage = 0, grouping = false, isGrouping = false;
       const duplicateGroups = new Map();
       let previewEpoch = 0, previewLoading = false, previewUrl = null, previewSession = null;
@@ -1257,6 +1258,9 @@
           allFormats: "すべての形式",
           matches: "{count}枚が該当",
           hiddenSelected: "条件外の{count}枚も保存対象です",
+          documentPageLink: "{page}ページ目の画像を表示",
+          documentNoMatches: "条件に合う画像はありません。",
+          documentGroupedElsewhere: "同一画像はほかの文書にまとめて表示しています。",
           previous: "前へ",
           next: "次へ",
           uniqueExport: "同一バイトの画像は1枚だけ保存（出典対応表JSONを同梱）",
@@ -1341,7 +1345,7 @@
           helpStep1: "「ファイルを選択」でExcel、PowerPoint、Wordのファイルを開きます。",
           helpDrop: "選択欄へのドラッグ＆ドロップも使えます。",
           helpStep2: "最初は全画像が選択されています。「画像を選択」で一覧を開きます。サムネイルを押すと、拡大したまま前後の画像に移って選べます。",
-          helpFilter: "「絞り込み・並べ替え」で「スライド 2」やシート名を検索できます。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。",
+          helpFilter: "「絞り込み・並べ替え」で「スライド 2」やExcelのシート名を検索できます。対応するセル内画像も対象です。絞り込んでも選択は変わりません。該当分だけを保存するには「該当画像だけを選択」を押します。",
           helpStep3: "読み込み後、選択した画像をZIPで保存します。1枚だけなら、選択に関係なく一覧の「保存」か拡大画面の「元画像を保存」を使えます。",
           helpPrivacyTitle: "プライバシー",
           helpPrivacyBody: "ファイルの読み取りからZIPの作成まで、すべてブラウザー内で行います。ファイルを外部に送信しません。保存したHTMLはオフラインでも使えます。",
@@ -1416,6 +1420,9 @@
           allFormats: "All formats",
           matches: { one: "{count} matching image", other: "{count} matching images" },
           hiddenSelected: { one: "{count} selected image hidden by filters", other: "{count} selected images hidden by filters" },
+          documentPageLink: "Show images on page {page}",
+          documentNoMatches: "No images match the filters.",
+          documentGroupedElsewhere: "Identical images are grouped under other documents.",
           previous: "Previous",
           next: "Next",
           uniqueExport: "Save one copy of byte-identical images (include JSON provenance manifest)",
@@ -1500,7 +1507,7 @@
           helpStep1: "Choose one or more Excel, PowerPoint, or Word files.",
           helpDrop: " You can also drag and drop them into the file area.",
           helpStep2: "All images start selected. Open Select images, then click a thumbnail to browse enlarged images and choose which to include in the ZIP.",
-          helpFilter: "Search for “Slide 2” or a sheet name under Filter & sort. Filtering keeps your selection. Choose Select matches only to replace it.",
+          helpFilter: "Search for “Slide 2” or an Excel sheet name under Filter & sort, including supported in-cell images. Filtering keeps your selection. Choose Select matches only to replace it.",
           helpStep3: "When processing finishes, download the selection as a ZIP. To save one image, even if unchecked, use Save in the list or Save original in the preview.",
           helpPrivacyTitle: "Privacy",
           helpPrivacyBody: "Your browser reads the files, extracts the images, and creates the ZIP. This app does not send your files anywhere. A saved copy of this app works offline.",
@@ -1800,6 +1807,17 @@
         });
       }
 
+      function moveToDocumentPage(record) {
+        // Do not change filters, grouping, or ZIP selection when opening a document.
+        const shown = shownImages();
+        const currentRows = shown.slice(imagePage * IMAGE_PAGE_SIZE, (imagePage + 1) * IMAGE_PAGE_SIZE);
+        if (currentRows.some(image => image.documentId === record.id)) return false;
+        const firstIndex = shown.findIndex(image => image.documentId === record.id);
+        if (firstIndex < 0) return false;
+        imagePage = Math.floor(firstIndex / IMAGE_PAGE_SIZE);
+        return true;
+      }
+
       function reconcileFilters(formats) {
         if (!records.length) {
           resetFilters();
@@ -1827,8 +1845,13 @@
         const focusedKey = fileList.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
         const matching = matchingImages(), shown = shownImages(matching);
         if (previewDialog.open && previewSession) syncPreview(shown);
-        imagePage = Math.min(imagePage, Math.max(0, Math.ceil(shown.length / 100) - 1));
-        const pageIds = new Set(shown.slice(imagePage * 100, (imagePage + 1) * 100).map(i => i.id));
+        imagePage = Math.min(imagePage, Math.max(0, Math.ceil(shown.length / IMAGE_PAGE_SIZE) - 1));
+        const pageRows = shown.slice(imagePage * IMAGE_PAGE_SIZE, (imagePage + 1) * IMAGE_PAGE_SIZE);
+        const pageIds = new Set(pageRows.map(i => i.id));
+        const firstPageByDocument = new Map();
+        shown.forEach((image, index) => {
+          if (!firstPageByDocument.has(image.documentId)) firstPageByDocument.set(image.documentId, Math.floor(index / IMAGE_PAGE_SIZE));
+        });
         // Count occurrences, not displayed groups or rows on the current page.
         const matchingIds = new Set(matching.map(i => i.id));
         const hiddenSelected = records.reduce((count, record) => count +
@@ -1841,9 +1864,9 @@
         const advancedCount = active.filter(value => typeof value === "number").length;
         $("#filter-count").textContent = active.length ? " (" + active.length + ")" : "";
         $("#advanced-count").textContent = advancedCount ? " (" + advancedCount + ")" : "";
-        $("#image-pagination").hidden = shown.length <= 100;
-        $("#page-number").textContent = (imagePage + 1) + " / " + Math.max(1, Math.ceil(shown.length / 100));
-        $("#previous-page").disabled = imagePage === 0; $("#next-page").disabled = (imagePage + 1) * 100 >= shown.length;
+        $("#image-pagination").hidden = shown.length <= IMAGE_PAGE_SIZE;
+        $("#page-number").textContent = (imagePage + 1) + " / " + Math.max(1, Math.ceil(shown.length / IMAGE_PAGE_SIZE));
+        $("#previous-page").disabled = imagePage === 0; $("#next-page").disabled = (imagePage + 1) * IMAGE_PAGE_SIZE >= shown.length;
         $("#filter-document").innerHTML = `<option value="">${escapeHtml(translate("allDocuments"))}</option>` + records.map(r => `<option value="${r.id}">${escapeHtml(r.file.name)}</option>`).join(""); $("#filter-document").value = filterState.documentId;
         $("#filter-format").innerHTML = `<option value="">${escapeHtml(translate("allFormats"))}</option>` + [...formats].sort().map(ext => `<option value="${escapeHtml(ext)}">${escapeHtml(ext.toUpperCase())}</option>`).join(""); $("#filter-format").value = filterState.format;
         $("#group-button").textContent = translate(isGrouping ? "grouping" : grouping ? "ungroup" : "groupIdentical");
@@ -1911,6 +1934,19 @@
           const statusClass = record.error ? "error" : record.completed ? "success" : "";
           const status = statusText(record);
           const removeLabel = format(translate("removeFile"), { name: record.file.name });
+          const pageImages = (record.images || []).filter(image => pageIds.has(image.id));
+          let documentPageNote = "";
+          if (imageSort === "source" && record.expanded && record.images?.length && !pageImages.length) {
+            const firstPage = firstPageByDocument.get(record.id);
+            if (firstPage !== undefined) {
+              const label = format(translate("documentPageLink"), { page: formatNumber(firstPage + 1) });
+              documentPageNote = `<div class="image-tools"><button class="button remove-button" type="button" data-document-page-index="${index}"
+                data-focus-key="page-${record.id}" aria-label="${escapeHtml(record.file.name + " · " + label)}">${escapeHtml(label)}</button></div>`;
+            } else {
+              const hasMatches = record.images.some(image => matchingIds.has(image.id));
+              documentPageNote = `<div class="image-tools"><span>${escapeHtml(translate(hasMatches ? "documentGroupedElsewhere" : "documentNoMatches"))}</span></div>`;
+            }
+          }
           return `
             <article class="file-group">
             <div class="file-row">
@@ -1940,10 +1976,11 @@
                 <button class="button remove-button" type="button" data-select-all="${index}" data-focus-key="all-${record.id}" ${exporting ? "disabled" : ""}>${escapeHtml(translate("selectAll"))}</button>
                 <button class="button remove-button" type="button" data-select-none="${index}" data-focus-key="none-${record.id}" ${exporting ? "disabled" : ""}>${escapeHtml(translate("selectNone"))}</button>
               </div>
-              <ul class="image-list">${renderRows(record.images.filter(image => pageIds.has(image.id)))}</ul>
+              <ul class="image-list">${renderRows(pageImages)}</ul>
+              ${documentPageNote}
             </div>` : ""}
             </article>`;
-        }).join("") + (imageSort !== "source" ? `<ul class="image-list sorted-images">${renderRows(shown.slice(imagePage * 100, (imagePage + 1) * 100))}</ul>` : "");
+        }).join("") + (imageSort !== "source" ? `<ul class="image-list sorted-images">${renderRows(pageRows)}</ul>` : "");
         for (const details of fileList.querySelectorAll("[data-sources-id]")) {
           if (openSources.has(details.dataset.sourcesId)) details.open = true;
         }
@@ -1995,25 +2032,39 @@
         if (previewsPaused || previewDialog.open || previewLoading || isExporting() || hasPendingInspections()) return;
         const nodes = [...fileList.querySelectorAll("img[data-thumb-id]")];
         for (const node of nodes) { const cached = thumbnailCache.get(node.dataset.thumbId); if (cached) node.src = cached.url; }
-        const next = nodes.find(node => !node.getAttribute("src") && !node.dataset.failed && node.getClientRects().length && node.getBoundingClientRect().top < window.innerHeight + 200 && node.getBoundingClientRect().bottom > -200);
-        if (!next) return;
-        const pair = occurrence(next.dataset.thumbId); if (!pair || !previewEligible(pair.image)) return;
-        previewLoading = true; const epoch = previewEpoch;
-        rasterUrl(pair.record, pair.image, 192, epoch).then(value => {
-          if (!value) return;
-          if (epoch !== previewEpoch) { URL.revokeObjectURL(value.url); return; }
-          thumbnailCache.set(pair.image.id, value);
-          const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`); if (target) target.src = value.url;
+        const pending = nodes.filter(node => !node.getAttribute("src") && !node.dataset.failed && node.getClientRects().length && node.getBoundingClientRect().top < window.innerHeight + 200 && node.getBoundingClientRect().bottom > -200);
+        const first = pending.length && occurrence(pending[0].dataset.thumbId);
+        if (!first || !previewEligible(first.image)) return;
+        // Read a document once for a bounded batch of visible thumbnails. Never
+        // keep a worker/archive alive across jobs or while a dialog is open.
+        const batch = []; let bytes = 0;
+        for (const node of pending) {
+          const pair = occurrence(node.dataset.thumbId);
+          if (!pair || pair.record !== first.record || !previewEligible(pair.image)) continue;
+          if (batch.length >= 8 || bytes + pair.image.bytes > 16777216) break;
+          batch.push(pair.image); bytes += pair.image.bytes;
+        }
+        if (!batch.length) return;
+        previewLoading = true; const epoch = previewEpoch, record = first.record;
+        const targetFor = image => fileList.querySelector(`img[data-thumb-id="${image.id}"]`);
+        jobs.run("previewBatch", [record.file, batch.map(image => image.path)], { affectedDocumentIds: [record.id] }).then(results => {
+          if (epoch !== previewEpoch || !records.includes(record)) return;
+          for (const [index, value] of results.entries()) {
+            const image = batch[index], target = targetFor(image);
+            if (value.error) { markThumbnailFailed(target, image, value.error); continue; }
+            const cached = { url: URL.createObjectURL(value.blob), cost: value.cost };
+            thumbnailCache.set(image.id, cached);
+            if (target) target.src = cached.url;
+          }
         }).catch(error => {
           if (epoch !== previewEpoch || error.code === "CANCELLED") return;
-          const target = fileList.querySelector(`img[data-thumb-id="${pair.image.id}"]`);
-          markThumbnailFailed(target, pair.image, error.code);
+          for (const image of batch) markThumbnailFailed(targetFor(image), image, error.code);
         }).finally(() => { previewLoading = false; scheduleThumbnails(); });
       }
 
       function releasePreview() {
         previewEpoch++;
-        jobs.cancel(null, ["preview"]);
+        jobs.cancel(null, ["preview", "previewBatch"]);
         previewImage.hidden = true;
         previewImage.removeAttribute?.("src");
         previewImage.alt = "";
@@ -2107,6 +2158,9 @@
         const rows = shownImages();
         const index = rows.findIndex(image => image.id === id);
         if (index < 0) return;
+        // Give native dialog focus restoration the actual opener even on
+        // browsers where clicking a button does not focus it.
+        fileList.querySelector(`[data-preview-id="${id}"]`)?.focus({ preventScroll: true });
         previewSession = { rows, index, returnId: id };
         return showPreviewAt(index);
       }
@@ -2171,7 +2225,12 @@
         const { returnId } = previewSession;
         previewSession = null;
         releasePreview();
-        if (!document.querySelector("dialog:modal")) {
+        // The native close() restores focus synchronously, but this event is
+        // queued. Do not steal focus if the user has already moved elsewhere.
+        const active = document.activeElement;
+        const needsFocus = !active || active === document.body || active === document.documentElement ||
+          !active.isConnected || previewDialog.contains(active) || !active.getClientRects().length;
+        if (needsFocus && !document.querySelector("dialog:modal")) {
           const trigger = fileList.querySelector(`[data-preview-id="${returnId}"]`);
           if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
           else chooseButton.focus();
@@ -2548,7 +2607,25 @@
         const expand = event.target.closest("[data-expand-index]");
         if (expand) {
           const record = records[Number(expand.dataset.expandIndex)];
-          if (record) { record.expanded = !record.expanded; render(); }
+          if (record) {
+            record.expanded = !record.expanded;
+            const moved = record.expanded && moveToDocumentPage(record);
+            render();
+            // The toggle can move vertically when another expanded document's
+            // rows disappear or reappear. Keep it in view after a page jump.
+            if (moved) fileList.querySelector(`[data-focus-key="expand-${record.id}"]`)?.focus();
+          }
+          return;
+        }
+        const documentPage = event.target.closest("[data-document-page-index]");
+        if (documentPage) {
+          const record = records[Number(documentPage.dataset.documentPageIndex)];
+          if (record?.expanded && moveToDocumentPage(record)) {
+            render();
+            // The page link is replaced by the image rows. Move focus to the
+            // newly displayed panel's toggle rather than the start of the app.
+            fileList.querySelector(`[data-focus-key="expand-${record.id}"]`)?.focus();
+          }
           return;
         }
         if (isExporting()) return;

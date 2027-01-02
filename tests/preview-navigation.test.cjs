@@ -182,3 +182,27 @@ test('rapid preview navigation updates the counter immediately but decodes only 
   assert.deepEqual(requests, ['word/media/c.svg']);
   assert.equal(await f.document.blobs.get(f.get('#previewImage').src).text(), svg(9));
 });
+
+test('queued preview close does not steal a newer control focus and still restores a replaced opener', async () => {
+  const f = await imported(office('images.docx', { 'word/media/photo.svg': svg(5) }));
+  const dialog = f.get('#previewDialog');
+  const input = f.get('#filter-text');
+  input.focus();
+  await open(f, '1:0');
+  assert.equal(f.document.activeElement, f.get('#file-list').querySelector('[data-preview-id="1:0"]'));
+  dialog.close();
+  input.focus();
+  await dialog.dispatch('close');
+  assert.equal(f.document.activeElement, input);
+  assert.equal(f.get('#previewCurrentName').textContent, '');
+  assert.equal(f.get('#previewImage').hidden, true);
+
+  await open(f, '1:0');
+  const oldOpener = f.document.activeElement;
+  // Selection changes replace the file-list DOM while the modal is open.
+  await f.get('#previewSelected').dispatch('change');
+  assert.equal(oldOpener.isConnected, false);
+  dialog.close();
+  await dialog.dispatch('close');
+  assert.equal(f.document.activeElement, f.get('#file-list').querySelector('[data-preview-id="1:0"]'));
+});

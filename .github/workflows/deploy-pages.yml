@@ -2,62 +2,99 @@ name: Deploy standalone app to GitHub Pages
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_version:
+        type: string
+        required: true
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: true
+  group: office-distribution
+  cancel-in-progress: false
+  queue: max
 
 jobs:
-  build:
-    runs-on: windows-latest
-    timeout-minutes: 20
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
     outputs:
       pages-ready: ${{ steps.pages-status.outputs.ready }}
+      deploy: ${{ steps.intent.outputs.deploy }}
+      publish: ${{ steps.intent.outputs.publish }}
+      version: ${{ steps.intent.outputs.version }}
+      complete: ${{ steps.existing.outputs.complete }}
     steps:
-      - name: Checkout repository
+      - name: Require main branch
+        shell: bash
+        run: test "$GITHUB_REF" = refs/heads/main
+      - name: Checkout selected commit
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Decide whether app distribution needs updating
+        id: intent
+        env:
+          RELEASE_EVENT: ${{ github.event_name }}
+          RELEASE_BEFORE: ${{ github.event.before }}
+          RELEASE_INPUT: ${{ inputs.release_version }}
+        run: node scripts/release-intent.mjs
+      - name: Require release notes for the selected version
+        if: steps.intent.outputs.deploy == 'true'
+        env:
+          RELEASE_VERSION: ${{ steps.intent.outputs.version }}
+        run: test -s "docs/releases/v$RELEASE_VERSION.md"
+      - name: Check whether GitHub Pages is enabled
+        id: pages-status
+        if: steps.intent.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-pages.cjs
+      - name: Verify any existing publication before deploying
+        id: existing
+        if: steps.intent.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_READY: ${{ steps.pages-status.outputs.ready }}
+          PUBLISH_RELEASE: ${{ steps.intent.outputs.publish }}
+        run: node scripts/check-publication.mjs preflight
+
+  build:
+    needs: preflight
+    if: needs.preflight.outputs.complete != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      build-attempt: ${{ github.run_attempt }}
+    steps:
+      - name: Checkout selected commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Build and verify standalone HTML
         shell: pwsh
         run: ./scripts/check-repository.ps1
-      - name: Check whether GitHub Pages is enabled
-        id: pages-status
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$env:GITHUB_REPOSITORY/pages" --silent 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            "ready=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-            exit 0
-          }
-          "ready=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          @"
-          ## GitHub Pages is not enabled yet
-          The standalone HTML was built successfully, but deployment was skipped.
-          1. Open **Settings → Pages**.
-          2. Set **Source** to **GitHub Actions**.
-          3. Re-run this workflow.
-          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
-          exit 0
-      - name: Configure GitHub Pages
-        if: steps.pages-status.outputs.ready == 'true'
-        uses: actions/configure-pages@v6
-      - name: Upload GitHub Pages artifact
-        if: steps.pages-status.outputs.ready == 'true'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-      - name: Upload standalone build artifact
+      - name: Upload verified release build
+        id: upload
+        if: needs.preflight.outputs.deploy == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: standalone-html-${{ github.sha }}
+          name: office-release-build-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             dist/index.html
             dist/office-image-extractor.html
@@ -66,16 +103,163 @@ jobs:
             dist/self-extract-manifest.json
             dist/.nojekyll
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 14
-  deploy:
-    if: needs.build.outputs.pages-ready == 'true'
+
+  browser-qa:
     needs: build
+    if: needs.build.outputs.artifact-id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: office-release-build-${{ github.sha }}-${{ needs.build.outputs.build-attempt }}
+          path: verified
+      - name: Validate flat transfer and copy the verified HTML for browser QA
+        run: |
+          node scripts/check-publication.mjs verify-artifact verified
+          cp -a verified/. dist/
+      - name: Install pinned browser test runner
+        run: |
+          npm install --prefix .cache/browser --no-save --ignore-scripts playwright@1.64.1
+          .cache/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test standalone and self-extract via file://
+        env:
+          PLAYWRIGHT_MODULE: ../.cache/browser/node_modules/playwright
+        run: node tests/browser-qa.cjs
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: office-release-browser-qa-${{ github.sha }}-${{ github.run_attempt }}
+          path: browser-qa
+          if-no-files-found: warn
+
+  deploy:
+    needs: [preflight, build, browser-qa]
+    if: needs.preflight.outputs.pages-ready == 'true' && needs.build.outputs.artifact-id != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     steps:
+      - name: Checkout exact build revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download verified standalone build
+        uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: office-release-build-${{ github.sha }}-${{ needs.build.outputs.build-attempt }}
+          path: verified
+
+      - name: Verify flat distribution before packaging
+        run: node scripts/check-publication.mjs verify-artifact verified
+
+      - name: Guard against stale or already-published deployments
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-publication.mjs guard-deploy verified
+
+      - name: Configure GitHub Pages
+        if: steps.guard.outputs.complete != 'true'
+        uses: actions/configure-pages@v6
+
+      - name: Upload GitHub Pages artifact for this attempt
+        if: steps.guard.outputs.complete != 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ env.PAGES_ARTIFACT }}
+          path: verified
+          include-hidden-files: true
+
       - name: Deploy to GitHub Pages
+        if: steps.guard.outputs.complete != 'true'
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
+
+  release:
+    needs: [preflight, build, browser-qa, deploy]
+    if: >-
+      always() && !cancelled() && needs.build.result == 'success' && needs.browser-qa.result == 'success' &&
+      needs.preflight.outputs.publish == 'true' && needs.build.outputs.artifact-id != '' &&
+      (needs.deploy.result == 'success' ||
+        (needs.preflight.outputs.pages-ready == 'false' && needs.deploy.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout exact build revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download the same verified standalone build
+        uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: office-release-build-${{ github.sha }}-${{ needs.build.outputs.build-attempt }}
+          path: verified
+
+      - name: Verify distribution and prepare exact Release assets
+        run: |
+          node scripts/check-publication.mjs verify-artifact verified
+          node scripts/prepare-release.mjs verified release
+
+      - name: Retain checked Release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify or publish tag and Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_READY: ${{ needs.preflight.outputs.pages-ready }}
+        run: node scripts/check-publication.mjs publish release
